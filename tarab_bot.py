@@ -27,7 +27,8 @@ def load_state():
     for k, v in {"done": [], "cycle": 0, "after": None, "cycle_start": NOW.isoformat(),
                  "cands": {}, "sent": [], "marks": {}, "extra_names": [], "removed_names": [],
                  "good_ch": {}, "bad_ch": {}, "ia_done": [], "files": [], "wb_done": [],
-                 "tg_offset": 0, "quota_day": "", "quota": 0, "paused": False}.items():
+                 "tg_offset": 0, "quota_day": "", "quota": 0, "paused": False,
+                 "art": {}, "art_ids": [], "art_sent": 0, "art_wiki_done": False, "art_mine_done": []}.items():
         s.setdefault(k, v)
     return s
 
@@ -93,7 +94,9 @@ def names(s):
 
 HELP = ("أوامر صياد الطرب:\n"
         "/add اسم1، اسم2 ← يضيف أسماء\n/del اسم ← يشيل اسم\n/names ← الأسماء الحالية\n"
-        "/stats ← الإحصائيات\n/pause و /resume ← يوقف ويرجع الإرسال\n\n"
+        "/stats ← الإحصائيات\n/pause ← يوقف صيد الأغاني ويركز على صيد أسماء الفنانين\n/resume ← يرجع صيد الأغاني\n"
+        "/artists ← إحصائيات صيد الأسماء\n\n"
+        "بقوائم الفنانين: اضغط /a12 يضيف الاسم كامل، و /f12 يضيف اسم العائلة بس.\n\n"
         "تحت كل أغنية: ❤️ تعجبني (يقدّم القناة) و ❌ مو طرب (يأخرها).\n"
         "ملاحظة: البوت يقرأ رسايلك كل ساعة، فالرد يتأخر شوي.")
 
@@ -163,10 +166,25 @@ def handle_updates(s):
                 f"نقاط يوتيوب اليوم: {s['quota']} / 10000"))
         elif cmd == "/pause":
             s["paused"] = True
-            tg("sendMessage", chat_id=CHAT_ID, text="وقفت الإرسال ⏸ (البحث مستمر). /resume عشان أرجع")
+            tg("sendMessage", chat_id=CHAT_ID, text="وقفت صيد الأغاني ⏸ وصار كل الجهد على صيد أسماء الفنانين 🎤\n/resume عشان أرجع الأغاني")
         elif cmd == "/resume":
             s["paused"] = False
-            tg("sendMessage", chat_id=CHAT_ID, text="رجعت ▶️")
+            tg("sendMessage", chat_id=CHAT_ID, text="رجع صيد الأغاني ▶️ (وصيد الأسماء مستمر بشويش)")
+        elif re.fullmatch(r"/[af]\d+", cmd):
+            i = int(cmd[2:])
+            if i < len(s["art_ids"]):
+                full = s["art_ids"][i]
+                n = full if cmd[1] == "a" else family(full)
+                if n in s["removed_names"]:
+                    s["removed_names"].remove(n)
+                if n not in names(s):
+                    s["extra_names"].append(n)
+                tg("sendMessage", chat_id=CHAT_ID, text="ضفت للبحث: " + n)
+        elif cmd == "/artists":
+            st = s["art_mine_done"]
+            tg("sendMessage", chat_id=CHAT_ID, text=(
+                f"أسماء لقيتها: {len(s['art_ids'])} · أرسلت لك: {s['art_sent']}\n"
+                f"بحوث أسماء بيوتيوب: {len(st)} من {len(mine_queries())}"))
         else:
             tg("sendMessage", chat_id=CHAT_ID, text=HELP)
 
@@ -224,9 +242,6 @@ def youtube_search(s):
     if not YT_KEY:
         log("no YT_KEY, skipping YouTube")
         return
-    day = (NOW - timedelta(hours=8)).strftime("%Y-%m-%d")  # يوم يوتيوب (توقيت المحيط الهادي تقريباً)
-    if s["quota_day"] != day:
-        s["quota_day"], s["quota"] = day, 0
     qs = all_queries(s)
     todo = [q for q in qs if q not in set(s["done"])]
     if not todo:  # خلصت الدورة: ابدأ دورة جديدة تدور الجديد بس
@@ -374,6 +389,168 @@ def send_files(s):
             sent_n += 1
 
 
+# ---------------- Artist discovery ----------------
+AR = "؀-ۿ"
+STOP = set("""اغنية اغنيه اغاني أغنية أغاني حصريا حصرياً جديد جديدة جديده طرب طربي حزين حزينة حزينه عراقي عراقية عراقيه
+جلسة جلسه جلسات ريمكس فيديو كليب ردح موال مواويل ابوذية ابوذيه لايف حفلة حفله من في على الى إلى مع اجمل أجمل
+افضل أفضل كاملة كامله نسخة نسخه اصلية اصليه اداء أداء بصوت الفنان المطرب الفنانة الفنانه المطربة المطربه الشاعر
+قناة قناه الرسمية الرسمي الرسميه للفنان تسجيل تسجيلات استوديو ستوديو مونتاج سمعها شاهد يا يابه يمه ياريت ما لا هذا هاي هذي والله""".split())
+
+
+def family(name):
+    w = name.split()
+    for x in reversed(w):
+        if x.startswith("ال") and len(x) > 3:
+            return x
+    return w[-1]
+
+
+def clean_name(t):
+    t = re.sub(r"\(.*?\)|\[.*?\]", " ", t)
+    words = [x for x in re.findall(f"[{AR}]+", t)]
+    out = []
+    for x in words:
+        if x in STOP:
+            if out:
+                break
+            continue
+        out.append(x)
+        if len(out) == 3:
+            break
+    return " ".join(out) if 2 <= len(out) <= 3 else None
+
+
+def names_from_title(title, channel):
+    found = []
+    for m in re.finditer(f"(?:الفنان|المطرب|الفنانه|الفنانة|المطربة|المطربه|بصوت)\\s+([{AR}\\s]+)", title):
+        n = clean_name(m.group(1))
+        if n:
+            found.append(n)
+    seg = re.split(r"\s[-–|_]\s|[|]", title)
+    if len(seg) > 1:
+        n = clean_name(seg[0])
+        if n and len(seg[0].split()) <= 4:
+            found.append(n)
+    if re.fullmatch(f"[{AR}\\s]+", channel or "") and len(channel.split()) in (2, 3):
+        n = clean_name(channel)
+        if n:
+            found.append(n)
+    return found
+
+
+def add_artist(s, name, src):
+    name = re.sub(r"\s+", " ", name).strip()
+    if not name or len(name) < 5:
+        return
+    a = s["art"].get(name)
+    if a:
+        a["n"] += 1
+        if src not in a["src"]:
+            a["src"].append(src)
+    else:
+        s["art"][name] = {"n": 1, "src": [src], "sent": False}
+
+
+def mine_queries():
+    terms = ["طرب عراقي حزين", "اغاني عراقية حزينة", "اغنية عراقية حصريا", "جلسة طرب عراقي", "موال عراقي حزين", "اغنية عراقية طرب"]
+    return [f"{t} {y}" for y in range(CFG["focus_from"], CFG["focus_to"] + 1) for t in terms]
+
+
+def artists_from_wiki(s):
+    if s["art_wiki_done"]:
+        return
+    ok = False
+    # Wikidata: مغنين جنسيتهم عراقية
+    q = """SELECT DISTINCT ?ar WHERE { ?p wdt:P31 wd:Q5; wdt:P27 wd:Q796;
+           wdt:P106 ?o. VALUES ?o { wd:Q177220 wd:Q488205 wd:Q639669 wd:Q2252262 wd:Q36834 }
+           ?p rdfs:label ?ar FILTER(lang(?ar)="ar") }"""
+    try:
+        res = http("https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": q, "format": "json"}),
+                   headers={"Accept": "application/sparql-results+json"}, timeout=90)
+        for b in res["results"]["bindings"]:
+            n = re.sub(r"\(.*?\)", "", b["ar"]["value"]).strip()
+            if re.fullmatch(f"[{AR}\\s]+", n):
+                add_artist(s, n, "ويكي بيانات")
+        ok = True
+    except Exception as e:
+        log("wikidata error", e)
+    # ويكيبيديا العربية: تصنيفات المغنين العراقيين
+    for cat in ["تصنيف:مغنون عراقيون", "تصنيف:مطربون عراقيون", "تصنيف:مغنو بوب عراقيون", "تصنيف:مغنون عراقيون في القرن 21", "تصنيف:مغنيات عراقيات"]:
+        cont = None
+        for _ in range(10):
+            p = {"action": "query", "list": "categorymembers", "cmtitle": cat, "cmlimit": "500", "cmtype": "page", "format": "json"}
+            if cont:
+                p["cmcontinue"] = cont
+            try:
+                res = http("https://ar.wikipedia.org/w/api.php?" + urllib.parse.urlencode(p))
+            except Exception as e:
+                log("wikipedia error", cat, e)
+                break
+            for m in res.get("query", {}).get("categorymembers", []):
+                n = re.sub(r"\(.*?\)", "", m["title"]).strip()
+                if re.fullmatch(f"[{AR}\\s]+", n):
+                    add_artist(s, n, "ويكيبيديا")
+            ok = True
+            cont = res.get("continue", {}).get("cmcontinue")
+            if not cont:
+                break
+    s["art_wiki_done"] = ok
+    log("wiki artists total", len(s["art"]))
+
+
+def artists_from_youtube(s, n_queries):
+    if not YT_KEY:
+        return
+    todo = [q for q in mine_queries() if q not in set(s["art_mine_done"])]
+    if not todo:  # خلصت: عيد من جديد بترتيب التاريخ عشان يطلع جديد
+        s["art_mine_done"] = []
+        todo = mine_queries()
+    for q in todo[:n_queries]:
+        if s["quota"] + 100 > 9800:
+            break
+        try:
+            res = yt("search", part="snippet", type="video", maxResults=50, q=q, relevanceLanguage="ar")
+            s["quota"] += 100
+        except urllib.error.HTTPError as e:
+            log("youtube mine error", e.code, e.read()[:200])
+            break
+        for it in res.get("items", []):
+            sn = it.get("snippet", {})
+            import html as _h
+            for n in names_from_title(_h.unescape(sn.get("title", "")), _h.unescape(sn.get("channelTitle", ""))):
+                add_artist(s, n, "يوتيوب")
+        s["art_mine_done"].append(q)
+        log("mined", q, "artists", len(s["art"]))
+
+
+def send_artists(s, limit):
+    mine = set(names(s))
+    ready = [(n, a) for n, a in s["art"].items() if not a["sent"] and n not in mine and
+             ("ويكيبيديا" in a["src"] or "ويكي بيانات" in a["src"] or a["n"] >= 2)]
+    # يوتيوب أول (الأقل شهرة غالباً)، وبعدها الأكثر تكرار
+    ready.sort(key=lambda x: (0 if x[1]["src"] == ["يوتيوب"] else 1, -x[1]["n"]))
+    ready = ready[:limit]
+    if not ready:
+        return
+    for i in range(0, len(ready), 30):
+        lines = []
+        for n, a in ready[i:i + 30]:
+            if n not in s["art_ids"]:
+                s["art_ids"].append(n)
+            k = s["art_ids"].index(n)
+            src = "🎥" if a["src"] == ["يوتيوب"] else "📚"
+            lines.append(f"{src} {n}\n   ➕ /a{k}   👪 {family(n)} /f{k}")
+            a["sent"] = True
+        r = tg("sendMessage", chat_id=CHAT_ID, text="🎤 فنانين عراقيين:\n\n" + "\n".join(lines) +
+               "\n\n🎥 = لقيته بيوتيوب (غالباً مو مشهور) · 📚 = من ويكيبيديا")
+        if not r or not r.get("ok"):
+            for n, a in ready[i:i + 30]:
+                a["sent"] = False
+            break
+        s["art_sent"] += len(lines)
+        time.sleep(1)
+
+
 def main():
     if not TG_TOKEN:
         sys.exit("TG_TOKEN ناقص")
@@ -383,16 +560,27 @@ def main():
         save_state(s)
         log("no TG_CHAT_ID yet: send /start to the bot, it will reply with your chat id")
         return
+    day = (NOW - timedelta(hours=8)).strftime("%Y-%m-%d")  # يوم يوتيوب (توقيت المحيط الهادي تقريباً)
+    if s["quota_day"] != day:
+        s["quota_day"], s["quota"] = day, 0
+    # صيد أسماء الفنانين (دايم شغال، وأقوى لما الأغاني موقفة)
     try:
-        youtube_search(s)
+        artists_from_wiki(s)
+        artists_from_youtube(s, CFG["searches_per_run"] if s["paused"] else 0)
+        send_artists(s, 60 if s["paused"] else 15)
     except Exception as e:
-        log("youtube failed", e)
-    try:
-        collect_archive_org(s)
-        collect_wayback(s)
-    except Exception as e:
-        log("archives failed", e)
+        log("artists failed", e)
+    save_state(s)
     if not s["paused"]:
+        try:
+            youtube_search(s)
+        except Exception as e:
+            log("youtube failed", e)
+        try:
+            collect_archive_org(s)
+            collect_wayback(s)
+        except Exception as e:
+            log("archives failed", e)
         send_youtube(s)
         send_files(s)
     save_state(s)
