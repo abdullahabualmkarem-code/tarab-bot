@@ -366,12 +366,16 @@ def collect_wayback(s):
         return  # موقع واحد كل مرة
 
 
-def send_files(s):
+def send_files(s, only_wayback=False):
     nm = names(s)
     # قدّم الملفات اللي فيها اسم من الأسماء
     s["files"].sort(key=lambda f: 0 if any(n in f["t"] for n in nm) else 1)
     sent_n = 0
+    if only_wayback:
+        s["files"].sort(key=lambda f: 0 if "web.archive.org" in f["url"] else 1)
     while s["files"] and sent_n < CFG["files_per_run"]:
+        if only_wayback and "web.archive.org" not in s["files"][0]["url"]:
+            break
         f = s["files"].pop(0)
         if f["url"] in s["sent"]:
             continue
@@ -571,7 +575,13 @@ def main():
     except Exception as e:
         log("artists failed", e)
     save_state(s)
-    if not s["paused"]:
+    if s["paused"]:  # حتى وهو موقف: ملفات بغدادي تظل توصل
+        try:
+            collect_wayback(s)
+            send_files(s, only_wayback=True)
+        except Exception as e:
+            log("wayback failed", e)
+    else:
         try:
             youtube_search(s)
         except Exception as e:

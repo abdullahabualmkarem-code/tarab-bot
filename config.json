@@ -13,7 +13,7 @@
   "max_minutes": 15,
   "searches_per_run": 4,
   "youtube_per_run": 3,
-  "files_per_run": 1,
+  "files_per_run": 5,
   "max_file_mb": 45,
   "archive_sites": ["bagdady.com"]
 }
