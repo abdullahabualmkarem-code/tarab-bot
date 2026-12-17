@@ -254,7 +254,16 @@ def all_queries(s):
     """بالتناوب: أول بحث لكل الأسماء، بعدها ثاني بحث لكلهم... عشان كل اسم ياخذ نصيبه."""
     oy = s.get("only_year")
     if oy:
-        lists = [[f"{n} {oy}", f"{n} حصريا {oy}"] for n in names(s)]
+        lists = []
+        fams_done = set()
+        for n in names(s):
+            l = [f"{n} {oy}", f"{n} حصريا {oy}", f"{n} توزيع جديد {oy}", f"{n} جديد {oy}", f"{n} official {oy}", f"{n} حصري {oy}"]
+            fam = family(n) if len(n.split()) > 1 else None
+            if fam and fam not in fams_done and fam.startswith("ال"):
+                fams_done.add(fam)
+                l.insert(1, f"{fam} {oy}")
+                l.insert(3, f"{fam} حصريا {oy}")
+            lists.append(l)
     else:
         lists = [name_queries(n) for n in names(s)]
     out = []
@@ -364,6 +373,11 @@ def clear_title(t):
     return emojis <= 3
 
 
+REUPLOAD_WORDS = ["اغنيه حزينه", "اغنية حزينة", "اغنيه عراقيه حزينه", "اغنية عراقية حزينة", "اجمل اغنيه", "اجمل اغنية",
+                  "اروع", "روعه", "روعة", "تحفه", "تحفة", "لا تفوتكم", "لايفوتك", "تخبل", "يخبل", "حالات", "مقاطع",
+                  "اغاني حزينه", "اغاني حزينة", "اقوى اغنيه", "اقوى اغنية", "ترند", "تريند"]
+
+
 def song_score(v, s):
     """الأحلى أول: تفاعل الناس (لايكات وتعليقات مقابل المشاهدات) + عنوان واضح + كلمات طرب. مو الأقل مشاهدات."""
     views = max(v["v"], 1)
@@ -378,6 +392,11 @@ def song_score(v, s):
     ty = title_year(v["t"]) or int(v["at"][:4])
     if CFG["focus_from"] <= ty <= CFG["focus_to"]:
         sc *= 1.4
+    if any(norm_ar(w) in t for w in REUPLOAD_WORDS):
+        sc *= 0.25  # غالباً واحد ناشرها من مكان ثاني
+    n = v.get("n")
+    if n and all(norm_ar(w) in norm_ar(v.get("ch", "")) for w in n.split()):
+        sc *= 2  # قناة الفنان نفسه
     sc *= 1 + 0.7 * s["good_ch"].get(v["ch"], 0)
     sc /= 1 + 1.5 * s["bad_ch"].get(v["ch"], 0)
     return sc
@@ -391,6 +410,20 @@ def norm_ar(t):
 
 
 ONLY_YEAR = [None]
+DESC_JUNK = ["تصويري", "تصوير موبايل", "تصوير الموبايل", "تصوير جوال", "حفل ", "حفلة", "حفله", "لايف", "مسرح", "عرس",
+             "زفه", "زفة", "مقام", "لطميه", "لطمية", "رادود", "قصيده", "قصيدة", "الشاعر", "تسجيل مباشر", "بث مباشر",
+             "من الحفل", "من حفل", "جلسه خاصه", "جلسة خاصة", "concert", "live"]
+
+
+def desc_bad(d):
+    if not d:
+        return False
+    t = norm_ar(d)
+    # عبارات إعلانية عادية بالوصف ما تعني إن المقطع حفلة
+    for ok in ("لحجز الحفلات", "لحجز الحفلات والاعراس", "حجز الحفلات", "للحفلات", "للحفلات والاعراس", "الحفلات والاعراس",
+               "حفلات واعراس", "للاعراس", "live stream", "لحجز", "للحجز"):
+        t = t.replace(norm_ar(ok), " ")
+    return any(norm_ar(w) in t for w in DESC_JUNK)
 
 
 def keep(v):
@@ -406,6 +439,8 @@ def keep(v):
         return False
     if re.search(r"(?i)\b(rap|rapper|hip ?hop|trap|drill|freestyle|diss|cypher|mahraganat|mahragan|latmiya|latmiyat|latmyat|radood|radud|noha|nohay|hussaini|husseini|muharram|ashura|ya hussain|ya hussein|live|concert|hafla|haflat|wedding|instrumental|karaoke|music only|oud solo|poem|poetry)\b", v["t"] + " " + v.get("ch", "")):
         return False  # ما يبي راب
+    if desc_bad(v.get("desc", "")):
+        return False
     if not clear_title(v["t"]):
         return False
     # لازم العنوان فيه: حصريا أو جديد أو Official أو سنة (مثل 2012)
@@ -458,7 +493,15 @@ def youtube_search(s):
         s["done"] = []
         todo = qs
         log("new cycle", s["cycle"])
-    for q in todo[:2]:  # بحثين بالساعة للأغاني (البحث غالي: 100 نقطة)
+    # بحث عام وحد كل ساعة (يجيب قنوات وأغاني كثيرة) + بحث وحد باسم فنان
+    oy = s.get("only_year")
+    years = [oy] if oy else list(range(CFG["focus_from"], CFG["focus_to"] + 1))
+    gen = [f"{g} {y}" for y in years for g in ("حصريا", "حصري عراقي", "توزيع جديد", "جديد حصريا عراقي",
+                                               "official عراقي", "الفنان حصريا", "اغنية حصريا")]
+    gi = s.get("gen_i", 0) % len(gen)
+    s["gen_i"] = gi + 1
+    todo = [gen[gi]] + todo[:2]  # بحث عام + بحثين بأسماء الفنانين والعوائل
+    for q in todo:
         if s["quota"] + 101 > 9800:
             log("quota nearly used, stop")
             break
@@ -484,6 +527,7 @@ def youtube_search(s):
             for x in det.get("items", []):
                 st = x.get("statistics", {})
                 v = {"t": x["snippet"]["title"], "ch": x["snippet"]["channelTitle"], "at": x["snippet"]["publishedAt"],
+                     "desc": (x["snippet"].get("description") or "")[:600],
                      "v": int(st.get("viewCount", 0)), "l": int(st.get("likeCount", 0)),
                      "c": int(st.get("commentCount", 0)), "d": dur(x["contentDetails"].get("duration")), "q": q,
                      "n": query_name(q, s), "cid": x["snippet"].get("channelId", "")}
@@ -554,6 +598,7 @@ def mine_channels(s, max_pages=60):
                 for x in det.get("items", []):
                     st = x.get("statistics", {})
                     v = {"t": x["snippet"]["title"], "ch": x["snippet"]["channelTitle"], "at": x["snippet"]["publishedAt"],
+                     "desc": (x["snippet"].get("description") or "")[:600],
                          "v": int(st.get("viewCount", 0)), "l": int(st.get("likeCount", 0)),
                          "c": int(st.get("commentCount", 0)), "d": dur(x["contentDetails"].get("duration")),
                          "q": "📺 " + c["t"], "cid": cid, "from_ch": True}
@@ -1108,7 +1153,7 @@ def main():
     # صيد أسماء الفنانين (دايم شغال، وأقوى لما الأغاني موقفة)
     try:
         artists_from_wiki(s)
-        artists_from_youtube(s, CFG["searches_per_run"] if s["paused"] else (1 if NOW.hour % 2 == 0 else 0))
+        artists_from_youtube(s, CFG["searches_per_run"] if s["paused"] else (0 if s.get("only_year") else (1 if NOW.hour % 2 == 0 else 0)))
         send_artists(s, 60 if s["paused"] else 15)
     except Exception as e:
         log("artists failed", e)
