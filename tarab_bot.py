@@ -34,7 +34,7 @@ def load_state():
 
 
 def save_state(s):
-    s["sent"] = s["sent"][-30000:]
+    s["sent"] = s["sent"][-200000:]
     tmp = STATE_PATH + ".tmp"
     json.dump(s, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     os.replace(tmp, STATE_PATH)
@@ -133,11 +133,18 @@ def handle_updates(s):
             if ch:
                 bucket = "good_ch" if act == "l" else "bad_ch"
                 s[bucket][ch] = s[bucket].get(ch, 0) + 1
+                if act == "l":
+                    note_channel(s, c.get("cid", ""), ch, 3)
             tg("answerCallbackQuery", callback_query_id=cq["id"], text="تمام ✔")
-            tg("editMessageReplyMarkup", chat_id=cq["message"]["chat"]["id"],
-               message_id=cq["message"]["message_id"],
-               reply_markup={"inline_keyboard": [[{"text": "❤️ عجبتك" if act == "l" else "❌ مو طرب",
-                                                    "callback_data": "x:" + vid}]]})
+            kb = (cq["message"].get("reply_markup") or {}).get("inline_keyboard", [])
+            for row in kb:
+                for btn in row:
+                    if btn.get("callback_data", "")[2:] == vid:
+                        btn["text"] = ("✅" if act == "l" else "🚫") if btn["callback_data"].startswith(act) else "·"
+                        btn["callback_data"] = "x:" + vid
+            if kb:
+                tg("editMessageReplyMarkup", chat_id=cq["message"]["chat"]["id"],
+                   message_id=cq["message"]["message_id"], reply_markup={"inline_keyboard": kb})
             continue
         m = u.get("message") or {}
         chat = str(m.get("chat", {}).get("id", ""))
@@ -198,6 +205,8 @@ def handle_updates(s):
                 f"فنانين فتحتهم: {bg.get('singers_done', 0)} · صفحات أغاني: {bg.get('song_pages', 0)} · ملفات لقيتها: {bg.get('audio_found', 0)}\n"
                 f"ملفات بالانتظار: {len([f for f in s['files'] if f.get('bag')])}\nآخر خطأ: {bg.get('last_err', 'ما فيه')}\n\n"
                 f"🎵 يوتيوب: أغاني بالانتظار: {sum(1 for k in s['cands'] if k not in set(s['sent']))} · نقاط اليوم: {s['quota']}/10000\n"
+                f"📺 قنوات طرب: {sum(1 for c in s.get('chans', {}).values() if c['pts'] >= 2)} · خلصت قراءتها: {sum(1 for c in s.get('chans', {}).values() if c['done'])}\n"
+                f"🤖 Claude: {'شغال' if AI_KEY else 'مو مفعّل (ناقص ANTHROPIC_API_KEY)'}\n"
                 f"🎤 أسماء لقيتها: {len(s['art_ids'])} · أرسلت: {s['art_sent']}\n"
                 f"الوضع: {'⏸ موقف (أسماء + بغدادي بس)' if s['paused'] else '▶️ شغال (كل شي)'}"))
         elif cmd == "/artists":
@@ -401,7 +410,7 @@ def youtube_search(s):
         s["done"] = []
         todo = qs
         log("new cycle", s["cycle"])
-    for q in todo[:max(1, CFG["searches_per_run"] - 1)]:  # وحدة للأسماء، والباقي للأغاني
+    for q in todo[:2]:  # بحثين بالساعة للأغاني (البحث غالي: 100 نقطة)
         if s["quota"] + 101 > 9800:
             log("quota nearly used, stop")
             break
@@ -429,11 +438,114 @@ def youtube_search(s):
                 v = {"t": x["snippet"]["title"], "ch": x["snippet"]["channelTitle"], "at": x["snippet"]["publishedAt"],
                      "v": int(st.get("viewCount", 0)), "l": int(st.get("likeCount", 0)),
                      "c": int(st.get("commentCount", 0)), "d": dur(x["contentDetails"].get("duration")), "q": q,
-                     "n": query_name(q, s)}
+                     "n": query_name(q, s), "cid": x["snippet"].get("channelId", "")}
                 if keep(v):
                     s["cands"][x["id"]] = v
+                    note_channel(s, v["cid"], v["ch"], 1)
         s["done"].append(q)
         log("searched", q, "-> candidates", len(s["cands"]))
+
+
+# ---------------- قراءة قنوات الطرب (نقطة وحدة لكل 50 فيديو بدل 100 للبحث) ----------------
+def note_channel(s, cid, title, pts):
+    if not cid:
+        return
+    c = s.setdefault("chans", {}).setdefault(cid, {"t": title, "pts": 0, "tok": None, "done": False, "found": 0})
+    c["pts"] += pts
+
+
+def channel_name_for(title, s):
+    best = None
+    for n in names(s):
+        if all(norm_ar(w) in norm_ar(title) for w in n.split()) or latin_match(n, title):
+            if not best or len(n) > len(best):
+                best = n
+    return best
+
+
+def mine_channels(s, max_pages=60):
+    """يقرأ كل فيديوهات القنوات اللي طلع منها طرب أو ضغطت عليها ❤️، صفحة صفحة."""
+    if not YT_KEY:
+        return
+    chans = s.setdefault("chans", {})
+    ready = [(cid, c) for cid, c in chans.items() if not c["done"] and c["pts"] >= 2 and s["bad_ch"].get(c["t"], 0) < 2]
+    ready.sort(key=lambda x: -x[1]["pts"])
+    pages = 0
+    sent = set(s["sent"])
+    for cid, c in ready:
+        while pages < max_pages and not c["done"] and s["quota"] + 3 < 9900:
+            p = {"part": "snippet", "playlistId": "UU" + cid[2:], "maxResults": 50}
+            if c["tok"]:
+                p["pageToken"] = c["tok"]
+            try:
+                res = yt("playlistItems", **p)
+            except urllib.error.HTTPError as e:
+                log("playlist error", cid, e.code)
+                c["done"] = True
+                break
+            s["quota"] += 1
+            pages += 1
+            ids = [i["snippet"]["resourceId"]["videoId"] for i in res.get("items", [])
+                   if i["snippet"].get("resourceId", {}).get("videoId")]
+            ids = [i for i in ids if i not in s["cands"] and i not in sent]
+            if ids:
+                det = yt("videos", part="snippet,statistics,contentDetails", id=",".join(ids), maxResults=50)
+                s["quota"] += 1
+                for x in det.get("items", []):
+                    st = x.get("statistics", {})
+                    v = {"t": x["snippet"]["title"], "ch": x["snippet"]["channelTitle"], "at": x["snippet"]["publishedAt"],
+                         "v": int(st.get("viewCount", 0)), "l": int(st.get("likeCount", 0)),
+                         "c": int(st.get("commentCount", 0)), "d": dur(x["contentDetails"].get("duration")),
+                         "q": "📺 " + c["t"], "cid": cid, "from_ch": True}
+                    v["n"] = channel_name_for(v["t"], s)
+                    if keep(v):
+                        s["cands"][x["id"]] = v
+                        c["found"] += 1
+            c["tok"] = res.get("nextPageToken")
+            if not c["tok"]:
+                c["done"] = True
+        if pages >= max_pages:
+            break
+    if pages:
+        log("channel pages read", pages, "candidates", len(s["cands"]))
+
+
+# ---------------- Claude API (اختياري: يشتغل لو حطيت ANTHROPIC_API_KEY) ----------------
+AI_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+
+
+def claude_check(s, limit=60):
+    """Claude يقرأ العناوين ويقرر: أغنية عراقية طربية ولا لا، ويطلّع أسماء الفنانين والشعراء والملحنين."""
+    if not AI_KEY:
+        return
+    todo = [(k, v) for k, v in s["cands"].items() if "ai" not in v and k not in set(s["sent"])][:limit]
+    if not todo:
+        return
+    lines = "\n".join(f"{i}. {v['t']} | قناة: {v['ch']}" for i, (k, v) in enumerate(todo))
+    prompt = ("هذي عناوين فيديوهات يوتيوب. لكل وحدة قرر: هل هي أغنية عراقية (أو خليجية/سورية) طربية بصوت مطرب، "
+              "مو موال، مو مترجمة، مو قرآن أو برنامج أو مقطع عشوائي؟ وطلّع أي أسماء مطربين أو شعراء أو ملحنين أو موزعين "
+              "مذكورة بالعنوان.\nرد بـ JSON بس بهالشكل: {\"ok\": [أرقام المقبولة], \"people\": [{\"name\": \"..\", "
+              "\"role\": \"مطرب|شاعر|ملحن|موزع\"}]}\n\n" + lines)
+    body = json.dumps({"model": CFG.get("ai_model", "claude-haiku-5-5"), "max_tokens": 1500,
+                       "messages": [{"role": "user", "content": prompt}]}).encode()
+    try:
+        res = http("https://api.anthropic.com/v1/messages", body,
+                   {"x-api-key": AI_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"}, timeout=120)
+        txt = "".join(b.get("text", "") for b in res.get("content", []))
+        data = json.loads(re.search(r"\{.*\}", txt, re.S).group())
+    except Exception as e:
+        log("claude error", e)
+        return
+    ok = set(int(i) for i in data.get("ok", []) if str(i).isdigit())
+    for i, (k, v) in enumerate(todo):
+        v["ai"] = i in ok
+        if v["ai"] and v.get("cid"):
+            note_channel(s, v["cid"], v["ch"], 1)
+    for p in data.get("people", []):
+        n = (p.get("name") or "").strip()
+        if 4 < len(n) < 40:
+            add_artist(s, n, "Claude · " + (p.get("role") or "فنان"))
+    log("claude checked", len(todo), "ok", len(ok))
 
 
 def send_youtube(s):
@@ -443,18 +555,25 @@ def send_youtube(s):
     for k, v in s["cands"].items():
         if k in sent or s["bad_ch"].get(v["ch"], 0) >= 2:
             continue
+        if AI_KEY and v.get("ai") is not True:
+            continue  # Claude ما وافق عليها (أو لسه ما فحصها)
         n = v.get("n") or query_name(v.get("q", ""), s)
         if n in cur:  # بس الأسماء الحالية (اللي شلتها ما يرسل لها)
             by_name.setdefault(n, []).append((k, v))
+        elif v.get("from_ch"):
+            by_name.setdefault("📺 قنوات الطرب", []).append((k, v))
     for n in by_name:  # الأحلى أول (تفاعل + عنوان واضح + طرب)، مو الأقل مشاهدات
         by_name[n].sort(key=lambda kv: song_score(kv[1], s), reverse=True)
     order = sorted(by_name, key=lambda n: s.setdefault("yt_last", {}).get(n, 0))
+    cur = cur + ["📺 قنوات الطرب"]
     pick = []
-    while len(pick) < CFG["youtube_per_run"] and any(by_name[n] for n in order):
+    per_run = CFG.get("youtube_per_hour", 100)
+    while len(pick) < per_run and any(by_name[n] for n in order):
         for n in order:
-            if by_name[n] and len(pick) < CFG["youtube_per_run"]:
+            if by_name[n] and len(pick) < per_run:
                 pick.append(by_name[n].pop(0))
                 s["yt_last"][n] = time.time()
+    # كل أغنية برسالة لحالها، مع صورتها وأزرار ❤️/❌
     for vid, v in pick:
         ty = title_year(v["t"])
         new = NOW - datetime.fromisoformat(v["at"].replace("Z", "+00:00")) < timedelta(days=60)
@@ -466,9 +585,11 @@ def send_youtube(s):
                                                   {"text": "❌ مو طرب", "callback_data": "n:" + vid}]]})
         if r and r.get("ok"):
             s["sent"].append(vid)
-        time.sleep(1)
+        elif r is None:
+            time.sleep(5)  # تلقرام قال بطّئ شوي
+        time.sleep(1.1)
     # نظّف: خل اللي ما انرسل، وآخر 1500 انرسلوا (عشان أزرار ❤️/❌ تعرف القناة)
-    recent = set(s["sent"][-1500:])
+    recent = set(s["sent"][-3000:])
     sent = set(s["sent"])
     s["cands"] = {k: v for k, v in s["cands"].items() if k not in sent or k in recent}
 
@@ -884,7 +1005,7 @@ def artists_from_youtube(s, n_queries):
 def send_artists(s, limit):
     mine = set(names(s))
     ready = [(n, a) for n, a in s["art"].items() if not a["sent"] and n not in mine and
-             ("ويكيبيديا" in a["src"] or "ويكي بيانات" in a["src"] or a["n"] >= 2)]
+             ("ويكيبيديا" in a["src"] or "ويكي بيانات" in a["src"] or any(x.startswith("Claude") for x in a["src"]) or a["n"] >= 2)]
     # يوتيوب أول (الأقل شهرة غالباً)، وبعدها الأكثر تكرار
     ready.sort(key=lambda x: (0 if x[1]["src"] == ["يوتيوب"] else 1, -x[1]["n"]))
     ready = ready[:limit]
@@ -896,8 +1017,10 @@ def send_artists(s, limit):
             if n not in s["art_ids"]:
                 s["art_ids"].append(n)
             k = s["art_ids"].index(n)
-            src = "🎥" if a["src"] == ["يوتيوب"] else "📚"
-            lines.append(f"{src} {n}\n   ➕ /a{k}   👪 {family(n)} /f{k}")
+            src = "🤖" if any(x.startswith("Claude") for x in a["src"]) else ("🎥" if a["src"] == ["يوتيوب"] else "📚")
+            role = next((x.split("· ")[1] for x in a["src"] if x.startswith("Claude · ")), "")
+            n_disp = f"{n} ({role})" if role else n
+            lines.append(f"{src} {n_disp}\n   ➕ /a{k}   👪 {family(n)} /f{k}")
             a["sent"] = True
         r = tg("sendMessage", chat_id=CHAT_ID, text="🎤 فنانين عراقيين:\n\n" + "\n".join(lines) +
                "\n\n🎥 = لقيته بيوتيوب (غالباً مو مشهور) · 📚 = من ويكيبيديا")
@@ -924,7 +1047,7 @@ def main():
     # صيد أسماء الفنانين (دايم شغال، وأقوى لما الأغاني موقفة)
     try:
         artists_from_wiki(s)
-        artists_from_youtube(s, CFG["searches_per_run"] if s["paused"] else 1)
+        artists_from_youtube(s, CFG["searches_per_run"] if s["paused"] else (1 if NOW.hour % 2 == 0 else 0))
         send_artists(s, 60 if s["paused"] else 15)
     except Exception as e:
         log("artists failed", e)
@@ -942,7 +1065,15 @@ def main():
             youtube_search(s)
         except Exception as e:
             log("youtube failed", e)
+        try:
+            mine_channels(s)
+        except Exception as e:
+            log("channels failed", e)
         save_state(s)
+        try:
+            claude_check(s)
+        except Exception as e:
+            log("claude failed", e)
         send_youtube(s)
     save_state(s)
 
