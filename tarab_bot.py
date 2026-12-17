@@ -266,7 +266,11 @@ def title_year(t):
     return int(m.group()) if m else None
 
 
-JUNK = ["مترجمة", "مترجمه", "مترجم", "تركي", "تركيه", "تركية", "turkish", "türk", "turkce", "hindi", "هندي", "هنديه",
+JUNK = ["لطمية", "لطميه", "لطميات", "رادود", "الرادود", "رواديد", "حسيني", "حسينيه", "حسينية", "موكب", "مواكب",
+        "نعي", "عزاء", "محرم", "عاشوراء", "ياحسين", "يا حسين", "ابا عبدالله", "اباعبدالله", "يا زهراء", "يازهراء",
+        "يا علي مدد", "قصيده حسينيه", "قصيدة حسينية", "مجلس عزاء", "زيارة الاربعين", "زياره الاربعين", "اهل البيت",
+        "الامام الحسين", "الامام علي", "المهدي", "ردة حسينية", "شور حسيني", "راب", "الراب", "هيب هوب", "هب هوب", "تراب ", "دريل", "فري ستايل", "فريستايل", "دس تراك", "مهرجان",
+        "مترجمة", "مترجمه", "مترجم", "تركي", "تركيه", "تركية", "turkish", "türk", "turkce", "hindi", "هندي", "هنديه",
         "كردي", "كرديه", "kurdish", "farsi", "فارسي", "ايراني", "persian", "english sub", "lyrics translation",
         "shorts", "#short", "tiktok", "تيك توك", "ستوري", "حالات واتس", "حالات وتس", "status", "ستوريات",
         "موال", "مواويل", "ابوذية", "ابوذيه", "قران", "قرآن", "سورة", "سوره", "القارئ", "القارى", "تلاوة", "تلاوه", "دعاء", "خطبة", "محاضرة", "تعلم", "رسم",
@@ -363,6 +367,8 @@ def keep(v):
     text = norm_ar(v["t"] + " " + v.get("ch", ""))
     if any(norm_ar(j) in text for j in JUNK):
         return False
+    if re.search(r"(?i)\b(rap|rapper|hip ?hop|trap|drill|freestyle|diss|cypher|mahraganat|mahragan|latmiya|latmiyat|latmyat|radood|radud|noha|nohay|hussaini|husseini|muharram|ashura|ya hussain|ya hussein)\b", v["t"] + " " + v.get("ch", "")):
+        return False  # ما يبي راب
     if not clear_title(v["t"]):
         return False
     # لازم العنوان فيه: حصريا أو جديد أو Official أو سنة (مثل 2012)
