@@ -65,7 +65,7 @@ def tg(method, **params):
     return None
 
 
-def tg_audio(chat, data, filename, caption, title, markup=None):
+def tg_audio(chat, data, filename, caption, title, markup=None, performer=None):
     b = "----tarab" + uuid.uuid4().hex
     parts = []
 
@@ -76,6 +76,8 @@ def tg_audio(chat, data, filename, caption, title, markup=None):
         field("reply_markup", json.dumps(markup, ensure_ascii=False))
     field("caption", caption[:1000])
     field("title", title[:100])
+    if performer:
+        field("performer", performer[:100])
     safe = re.sub(r'[\r\n"]', " ", filename)[:120] or "song.mp3"
     parts.append(f"--{b}\r\nContent-Disposition: form-data; name=\"audio\"; filename=\"{safe}\"\r\n"
                  f"Content-Type: audio/mpeg\r\n\r\n".encode("utf-8") + data + b"\r\n")
@@ -496,7 +498,13 @@ NOT_IRAQI = ["مصري", "مصريه", "مصر", "المصري", "لبناني",
              "مهرجان", "مهرجانات", "شعبي", "حماقي", "بلدي"]
 EGY_WORDS = ["مش", "ده", "دي", "دا", "كده", "كدا", "ازاي", "دلوقتي", "اوي", "فين", "ليه", "امتى", "مين", "بتاع", "التانى",
              "التاني", "بيصدقك", "عايز", "عاوز", "بحبك", "بقى", "خلاص كده", "اللى"]
-FAMOUS_ARAB = ["تامر عاشور", "تامر حسني", "عمرو دياب", "محمد حماقي", "حماقي", "محمد فؤاد", "هاني شاكر", "احمد سعد", "مدحت صالح",
+FAMOUS_ARAB = ["سعد لمجرد", "حاتم عمور", "دنيا بطمه", "اسماء لمنور", "عبد الوهاب الدكالي", "نعمان لحلو", "سميره سعيد",
+               "جنات", "رويدا عطيه", "مياده الحناوي", "صباح فخري", "شادي جميل", "علي الديك", "فارس كرم", "ناصيف زيتون",
+               "محمد اسكندر", "عاصي الحلاني", "ملحم بركات", "طلال مداح", "عبادي الجوهر", "خالد عبدالرحمن", "خالد عبد الرحمن",
+               "ماجد المهندس", "محمد عبده", "عبدالكريم عبدالقادر", "حسين الجسمي", "ميحد حمد", "عيضه المنهالي", "احمد الهرمي",
+               "شمه حمدان", "فايز السعيد", "عمر عبداللات", "ديانا كرزون", "محمد رمضان", "ويجز", "حكيم", "احمد شيبه",
+               "عبد الحليم حافظ", "ام كلثوم", "محمد عبد الوهاب", "فريد الاطرش", "وردة", "نجاه", "ليلى مراد", "اسماعيل ياسين",
+               "تامر عاشور", "تامر حسني", "عمرو دياب", "محمد حماقي", "حماقي", "محمد فؤاد", "هاني شاكر", "احمد سعد", "مدحت صالح",
                "محمد منير", "حسين الجسمي", "محمد عبده", "راشد الماجد", "عبدالمجيد عبدالله", "عبد المجيد عبدالله", "رابح صقر",
                "اصاله", "احلام", "شيرين", "انغام", "اليسا", "نانسي عجرم", "هيفاء", "وائل كفوري", "وائل جسار", "راغب علامه",
                "جورج وسوف", "ملحم زين", "ناصيف زيتون", "فضل شاكر", "محمد الشحي", "عيضه المنهالي", "ميحد حمد",
@@ -862,16 +870,25 @@ def page_audio(html):
     return {x for x in out if x}
 
 
+BAG_CATS = {"15": ("اماراتي", "cat/15-aghany-amaratyh.html"), "14": ("سوري", "cat/14-aghany-swryh.html"),
+            "12": ("سعودي", "cat/12-aghany-sawdyh.html"), "18": ("مغربي", "cat/18-aghany-mghrbyh.html"),
+            "3": ("مصري", "cat/3-aghany-msryh.html")}
+
+
 def sec_label(cat_url):
-    low = cat_url.lower()
-    for k, lab in SEC_LABEL:
-        if k in low and any(k2 in low for k2 in CFG.get("bagdady_sections", [])):
-            return lab
+    m = re.search(r"/cat/(\d+)-", cat_url)
+    cats = CFG.get("bagdady_cats", list(BAG_CATS))
+    if m and m.group(1) in cats and m.group(1) in BAG_CATS:
+        return BAG_CATS[m.group(1)][0]
     return None
 
 
 def bagdady_crawl(s, budget=40):
     """كل تشغيلة يفتح ~40 صفحة من الأرشيف: أقسام ← فنانين ← أغاني، ويحط الملفات بالطابور."""
+    if not s.get("bg_v4"):  # الأقسام الجديدة: اماراتي، سوري، سعودي، مغربي، مصري — نبدأ من الصفر
+        s["bg"] = {"cats_found": False, "cat_queue": [], "cat_seen": [], "singers": [], "singer_i": 0, "v3": True}
+        s["files"] = []
+        s["bg_v4"] = True
     bg = s.setdefault("bg", {"cats_found": False, "cat_queue": [], "cat_seen": [], "singers": [], "singer_i": 0})
     used = 0
     # 1) اكتشف روابط الأقسام المطلوبة
@@ -885,7 +902,7 @@ def bagdady_crawl(s, budget=40):
                 if re.search(r"/cat/\d+-", u) and sec_label(u) and u not in bg["cat_seen"]:
                     bg["cat_seen"].append(u)
                     bg["cat_queue"].append(u)
-            for u in [BAG + "/cat/7-iraqi-songs.html"]:
+            for u in [f"{BAG}/{BAG_CATS[c][1]}" for c in CFG.get("bagdady_cats", list(BAG_CATS)) if c in BAG_CATS]:
                 if u not in bg["cat_seen"]:
                     bg["cat_seen"].append(u); bg["cat_queue"].insert(0, u)
             bg["cats_found"] = True
@@ -907,7 +924,7 @@ def bagdady_crawl(s, budget=40):
             bg["last_err"] = f"cat: {e}"
             bg["cat_queue"].append(cu)
             continue
-        lab = sec_label(cu) or "عراقي"
+        lab = sec_label(cu) or "?"
         cid = (re.search(r"/cat/(\d+)-", cu) or [None, ""])[1]
         for l in page_links(html):
             m = re.search(r"/singer/(\d+-[^/?#]+?)\.html", l)
@@ -937,6 +954,14 @@ def bagdady_crawl(s, budget=40):
             log("singer fetch fail", sg, e)
             bg["last_err"] = f"singer: {e}"
             continue
+        vis = re.search(r"عدد الزيارات[^0-9]*(\d+)", html)
+        cnt = re.search(r"الأغاني \((\d+)\)", html)
+        vis = int(vis.group(1)) if vis else 0
+        cnt = int(cnt.group(1)) if cnt else 0
+        if vis > CFG.get("bagdady_max_visits", 30000) or cnt > CFG.get("bagdady_max_songs", 40):
+            bg["skipped_famous"] = bg.get("skipped_famous", 0) + 1
+            log("skip famous", sg, vis, cnt)
+            continue  # مشهور: زيارات كثيرة أو أغاني كثيرة
         m = re.search(r'<span class="title">([^<]+)</span>', html) or re.search(r"<title>\s*(?:اغاني\s+)?([^<]+?)\s+-\s+", html)
         artist = html_lib.unescape(m.group(1)).strip() if m else sg.split("-", 1)[-1].replace("-", " ")
         songs = {}
@@ -953,7 +978,7 @@ def bagdady_crawl(s, budget=40):
             if fm:
                 fu = fm.group(1)
                 titles[fname(fu).lower()] = songs[sid]
-                mm = re.search(r"(s\d+\.bagdady\.com/songs/[^/]+)/", fu, re.I)
+                mm = re.search(r"(s\d+\.bagdady\.com/songs/.+)/[^/]+$", fu, re.I)  # مجلد الفنان نفسه (حتى لو داخل مجلد دولة)
                 if mm:
                     folders.add(re.sub(r"^www\.", "", mm.group(1).lower()))
             time.sleep(0.4)
@@ -1018,18 +1043,19 @@ def is_famous(f, s):
     low = fname(f["url"]).lower()
     k = artist_key(f)
     na = norm_ar(k)
-    if any(norm_ar(x) == na or (len(x) > 6 and norm_ar(x) in na) for x in FAMOUS_AR + s.get("removed_names", [])):
+    if any(norm_ar(x) == na or (len(x) > 6 and norm_ar(x) in na) for x in FAMOUS_AR + FAMOUS_ARAB + s.get("removed_names", [])):
         return True
     return k in s["blocked_art"] or any(x in low for x in FAMOUS)
 
 
-def send_files(s, only_wayback=False):
+def send_files(s, only_wayback=False, limit=None):
     # بس ملفات أقسام بغدادي (عراقي/خليجي/سوري)، بترتيب عشوائي، والمشاهير والمحظورين ينشالون
     s["files"] = [f for f in s["files"] if f.get("bag") and not is_famous(f, s)]
     random.shuffle(s["files"])
     sent_n = 0
     used, later = set(), []
-    while s["files"] and sent_n < CFG["files_per_run"]:
+    limit = limit or CFG["files_per_run"]
+    while s["files"] and sent_n < limit:
         f = s["files"].pop(0)
         if f["url"] in s["sent"]:
             continue
@@ -1051,10 +1077,12 @@ def send_files(s, only_wayback=False):
             s["file_keys"].append(k)
         idx = s["file_keys"].index(k)
         mk = {"inline_keyboard": [[{"text": "🚫 معروف / ما أبيه", "callback_data": f"b:{idx}"}]]}
-        r = tg_audio(CHAT_ID, data, fname(f["url"]), f"🎶 {f['t']}\n🎤 {k}\n📦 {f['src']}", f["t"], mk)
+        lab = f["src"].split(" · ")[1] if f["src"].count(" · ") >= 2 else ""
+        r = tg_audio(CHAT_ID, data, f"{k} - {f['t']}.mp3", f"🎶 الأغنية: {f['t']}\n🎤 الفنان: {k}\n📦 بغدادي · أغاني {lab}", f["t"], mk, performer=k)
         if r and r.get("ok"):
             sent_n += 1
     s["files"] = later + s["files"]
+    return sent_n
 
 
 # ---------------- Artist discovery ----------------
@@ -1235,6 +1263,27 @@ def main():
     day = (NOW - timedelta(hours=8)).strftime("%Y-%m-%d")  # يوم يوتيوب (توقيت المحيط الهادي تقريباً)
     if s["quota_day"] != day:
         s["quota_day"], s["quota"] = day, 0
+    if CFG.get("bagdady_only", True):
+        # الوضع الحالي: بس أغاني بغدادي (اماراتي، سوري، سعودي، مغربي، مصري) لفنانين مو مشهورين
+        start = time.time()
+        total = 0
+        while time.time() - start < float(os.environ.get("RUN_MINUTES") or CFG.get("run_minutes", 12)) * 60:
+            try:
+                if len(s["files"]) < 30:
+                    bagdady_crawl(s, budget=25)
+                    save_state(s)
+                n = send_files(s, limit=10)
+                total += n
+                save_state(s)
+                handle_updates(s)
+                if n == 0 and not s["files"] and s["bg"]["singer_i"] >= len(s["bg"]["singers"]) and not s["bg"]["cat_queue"]:
+                    break  # خلص كل شي
+            except Exception as e:
+                log("bagdady failed", e)
+                time.sleep(30)
+        log("bagdady sent this run:", total)
+        save_state(s)
+        return
     # صيد أسماء الفنانين (دايم شغال، وأقوى لما الأغاني موقفة)
     try:
         artists_from_wiki(s)
@@ -1243,7 +1292,6 @@ def main():
     except Exception as e:
         log("artists failed", e)
     save_state(s)
-    # ملفات بغدادي (عراقي/خليجي/سوري): دايم شغالة، حتى وقت /pause
     try:
         bagdady_crawl(s)
         save_state(s)
@@ -1267,7 +1315,6 @@ def main():
             log("claude failed", e)
         send_youtube(s)
     save_state(s)
-
 
 if __name__ == "__main__":
     main()
