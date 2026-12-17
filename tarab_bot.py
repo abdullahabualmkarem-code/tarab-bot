@@ -97,7 +97,7 @@ def names(s):
 HELP = ("أوامر صياد الطرب:\n"
         "/add اسم1، اسم2 ← يضيف أسماء\n/del اسم ← يشيل اسم\n/names ← الأسماء الحالية\n"
         "/stats ← الإحصائيات\n/pause ← يوقف صيد الأغاني ويركز على صيد أسماء الفنانين\n/resume ← يرجع صيد الأغاني\n"
-        "/artists ← إحصائيات صيد الأسماء\n/status ← حالة البوت كاملة (بغدادي ويوتيوب)\n\n"
+        "/year 2012 ← أغاني سنة وحدة بس · /year off ← كل السنين\n/artists ← إحصائيات صيد الأسماء\n/status ← حالة البوت كاملة (بغدادي ويوتيوب)\n\n"
         "بقوائم الفنانين: اضغط /a12 يضيف الاسم كامل، و /f12 يضيف اسم العائلة بس.\n\n"
         "تحت كل أغنية: ❤️ تعجبني (يقدّم القناة) و ❌ مو طرب (يأخرها).\n"
         "ملاحظة: البوت يقرأ رسايلك كل ساعة، فالرد يتأخر شوي.")
@@ -206,6 +206,17 @@ def handle_updates(s):
                 if n not in names(s):
                     s["extra_names"].append(n)
                 tg("sendMessage", chat_id=CHAT_ID, text="ضفت للبحث: " + n)
+        elif cmd == "/year":
+            a = arg.strip()
+            if a.isdigit() and 2000 <= int(a) <= NOW.year:
+                s["only_year"] = int(a)
+                ONLY_YEAR[0] = int(a)
+                s["done"] = [q for q in s["done"] if not q.endswith(a)]
+                tg("sendMessage", chat_id=CHAT_ID, text=f"📅 تمام، من الحين يوتيوب يرسل أغاني {a} بس.\n/year off عشان ترجعه طبيعي")
+            else:
+                s["only_year"] = None
+                ONLY_YEAR[0] = None
+                tg("sendMessage", chat_id=CHAT_ID, text="📅 رجع طبيعي، كل السنين ✅")
         elif cmd == "/status":
             bg = s.get("bg", {})
             tg("sendMessage", chat_id=CHAT_ID, text=(
@@ -241,7 +252,11 @@ def name_queries(n):
 
 def all_queries(s):
     """بالتناوب: أول بحث لكل الأسماء، بعدها ثاني بحث لكلهم... عشان كل اسم ياخذ نصيبه."""
-    lists = [name_queries(n) for n in names(s)]
+    oy = s.get("only_year")
+    if oy:
+        lists = [[f"{n} {oy}", f"{n} حصريا {oy}"] for n in names(s)]
+    else:
+        lists = [name_queries(n) for n in names(s)]
     out = []
     for i in range(max((len(l) for l in lists), default=0)):
         for l in lists:
@@ -274,7 +289,7 @@ def title_year(t):
     return int(m.group()) if m else None
 
 
-JUNK = ["تكبيرات", "تكبير", "مزمار", "شعبي", "مصري", "مصريه", "روقان", "حمص", "المنتخب", "كاس العالم", "كأس العالم",
+JUNK = ["صدريات", "صدرية", "صدريه", "شيله", "شيلة", "شيلات", "داعش", "كورونا", "وزاره", "وزارة", "تكبيرات", "تكبير", "مزمار", "شعبي", "مصري", "مصريه", "روقان", "حمص", "المنتخب", "كاس العالم", "كأس العالم",
         "تصفيات", "مباراه", "مباراة", "بمناسبه", "بمناسبة", "تهنئه", "تهنئة", "رد على", "ردا على", "صدام", "البعث",
         "سياسي", "سياسيه", "انتخابات", "ثوره", "ثورة", "تشرين", "الحشد", "شهيد", "شهداء", "رثاء", "مولد", "نشيد",
         "انشوده", "انشودة", "اناشيد", "حفله", "حفلة", "حفلات", "مقام", "مقامات", "لايف", "سهره", "سهرة", "عرس", "اعراس", "زفه", "زفة", "زفات",
@@ -375,6 +390,9 @@ def norm_ar(t):
     return re.sub(r"[\u064b-\u0652]", "", t)
 
 
+ONLY_YEAR = [None]
+
+
 def keep(v):
     mins = v["d"] / 60
     if v["v"] > CFG["max_views"] or mins < CFG["min_minutes"] or mins > min(CFG["max_minutes"], 6):  # أكثر من 6 دقايق غالباً مو أغنية
@@ -393,6 +411,11 @@ def keep(v):
     # لازم العنوان فيه: حصريا أو جديد أو Official أو سنة (مثل 2012)
     if not has_signal(v["t"]):
         return False
+    oy = ONLY_YEAR[0]
+    if oy:  # وضع سنة وحدة (أمر /year)
+        ty = title_year(v["t"])
+        if (ty and ty != oy) or (not ty and not v.get("at", "").startswith(str(oy))):
+            return False
     n = v.get("n")
     if n:
         title = norm_ar(v["t"])
@@ -508,7 +531,9 @@ def mine_channels(s, max_pages=60):
     pages = 0
     sent = set(s["sent"])
     for cid, c in ready:
-        while pages < max_pages and not c["done"] and s["quota"] + 3 < 9900:
+        ch_pages = 0
+        while pages < max_pages and ch_pages < 6 and not c["done"] and s["quota"] + 3 < 9900:  # 6 صفحات لكل قناة، عشان يتنوع
+            ch_pages += 1
             p = {"part": "snippet", "playlistId": "UU" + cid[2:], "maxResults": 50}
             if c["tok"]:
                 p["pageToken"] = c["tok"]
@@ -1071,6 +1096,7 @@ def main():
     if not TG_TOKEN:
         sys.exit("TG_TOKEN ناقص")
     s = load_state()
+    ONLY_YEAR[0] = s.get("only_year")
     handle_updates(s)
     if not CHAT_ID:
         save_state(s)
