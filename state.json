@@ -5569,18 +5569,13 @@
 "blocked_art": [],
 "file_keys": [],
 "bg": {
-"cats_found": true,
+"cats_found": false,
 "cat_queue": [],
-"cat_seen": [
-"http://www.bagdady.com/cat/7-iraqi-songs.html"
-],
+"cat_seen": [],
 "singers": [],
 "singer_i": 0,
 "v3": true,
-"singers_done": 0,
-"audio_found": 0,
-"song_pages": 0,
-"warned": false
+"last_err": "cdx: HTTP Error 503: Service Unavailable"
 },
 "yt_last": {
 "تركي علي": 1797517166.7235904,
@@ -5881,5 +5876,6 @@
 "UCD_yVWV2d1s8QTkAnqH_KXQ": 1,
 "UCxE-aH2hG-UYwbp3ac0yizw": 1,
 "UCrYOtddIiu5gf_y-b8xadIQ": 1
-}
+},
+"bg_v4": true
 }
