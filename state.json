@@ -106,7 +106,10 @@
 "باسل العزيز 2012",
 "توزيع جديد 2012",
 "مختار 2012",
-"عادل مختار 2012"
+"عادل مختار 2012",
+"جديد حصريا عراقي 2012",
+"اللامي 2012",
+"الحيري 2012"
 ],
 "cycle": 0,
 "after": null,
@@ -3346,7 +3349,8 @@
 "PoPDZZwRveM",
 "dKn1ZmU7mXE",
 "HMg6kK431Iw",
-"uMjK185V4Y8"
+"uMjK185V4Y8",
+"-Bg7IXa-Py4"
 ],
 "marks": {
 "o4sHE5pfPT8": "n",
@@ -4678,7 +4682,7 @@
 ],
 "tg_offset": 30069982,
 "quota_day": "2026-12-17",
-"quota": 6326,
+"quota": 6629,
 "paused": false,
 "art": {
 "حسين الأعظمي": {
@@ -5605,7 +5609,7 @@
 "احمد الصياد": 1797533872.1289432,
 "العزيز": 1797533872.128972,
 "باسل العزيز": 1797533872.1289709,
-"مختار": 1797536997.0185466
+"مختار": 1797540704.343691
 },
 "chans": {
 "UChSv9QxBvLCzOB4-RIQc_uw": {
@@ -5807,7 +5811,7 @@
 },
 "chans_reset_v2": true,
 "only_year": 2012,
-"gen_i": 3,
+"gen_i": 4,
 "chans_reset_v3": true,
 "ch_day": {
 "_day": "2026-12-17",
@@ -5828,7 +5832,7 @@
 "UCexBOYmWUSKQYqeTp3l-1lg": 1,
 "UC6RO9nNCFQoorNjOMyv6xzw": 1,
 "UCBS4Rzeh9Sy_SL9wIxFCU4Q": 1,
-"UCTGbkZa-1RRAouaaaF3-48Q": 1,
+"UCTGbkZa-1RRAouaaaF3-48Q": 2,
 "UCD_yVWV2d1s8QTkAnqH_KXQ": 1
 }
 }
