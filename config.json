@@ -1,19 +1,38 @@
 {
-  "names": [
-    "البصراوي"
+  "names": [],
+  "words": [
+    "حصريا",
+    "طرب",
+    "حزين",
+    "جلسة"
   ],
-  "words": ["حصريا", "طرب", "حزين", "جلسة"],
   "focus_from": 2008,
   "focus_to": 2017,
   "oldest_year": 2000,
   "search_bare_name": true,
   "search_current_year": true,
-  "max_views": 5000,
+  "max_views": 20000,
   "min_minutes": 2,
   "max_minutes": 15,
   "searches_per_run": 4,
-  "youtube_per_run": 3,
+  "youtube_per_run": 5,
   "files_per_run": 5,
   "max_file_mb": 45,
-  "archive_sites": ["bagdady.com"]
+  "bagdady_sections": [
+    "iraq",
+    "kuwait",
+    "emar",
+    "uae",
+    "bahr",
+    "qatar",
+    "qatr",
+    "saud",
+    "oman",
+    "3oman",
+    "syri",
+    "sour",
+    "shami",
+    "khal",
+    "gulf"
+  ]
 }
