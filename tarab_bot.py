@@ -417,6 +417,7 @@ def norm_ar(t):
 
 
 ONLY_YEAR = [None]
+DEADLINE = [time.time() + 3600]  # آخر وقت للتشغيلة
 BLOCKED = [[]]  # أسماء انشالت بـ /del: ما ينرسل لهم شي
 DESC_JUNK = ["تصويري", "تصوير موبايل", "تصوير الموبايل", "تصوير جوال", "حفل ", "حفلة", "حفله", "لايف", "مسرح", "عرس",
              "زفه", "زفة", "مقام", "لطميه", "لطمية", "رادود", "قصيده", "قصيدة", "الشاعر", "تسجيل مباشر", "بث مباشر",
@@ -834,9 +835,20 @@ SEC_LABEL = [("iraq", "عراقي"), ("kuwait", "كويتي"), ("emar", "اما�
              ("sour", "سوري"), ("shami", "سوري"), ("khal", "خليجي"), ("gulf", "خليجي")]
 
 
-def wb(url, raw=False, timeout=90):
-    return http("https://web.archive.org/web/2022id_/" + url, raw=True, timeout=timeout) if raw else \
-        http("https://web.archive.org/web/2022id_/" + url, raw=True, timeout=timeout).decode("utf-8", "ignore")
+def wb(url, raw=False, timeout=45):
+    for i in range(2):
+        try:
+            b = http("https://web.archive.org/web/2022id_/" + url, raw=True, timeout=timeout)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code == 404 or i == 1:
+                raise
+            time.sleep(10)
+        except Exception:
+            if i == 1:
+                raise
+            time.sleep(10)
+    return b if raw else b.decode("utf-8", "ignore")
 
 
 def norm_link(h):
@@ -893,27 +905,14 @@ def bagdady_crawl(s, budget=40):
     used = 0
     # 1) اكتشف روابط الأقسام المطلوبة
     if not bg["cats_found"]:
-        try:
-            rows = http("https://web.archive.org/cdx/search/cdx?" + urllib.parse.urlencode(
-                {"url": "bagdady.com/cat/", "matchType": "prefix", "output": "json", "fl": "original",
-                 "collapse": "urlkey", "filter": "statuscode:200", "limit": "5000"}), timeout=180)
-            for (u,) in rows[1:]:
-                u = u.replace(":80/", "/").split("?")[0]
-                if re.search(r"/cat/\d+-", u) and sec_label(u) and u not in bg["cat_seen"]:
-                    bg["cat_seen"].append(u)
-                    bg["cat_queue"].append(u)
-            for u in [f"{BAG}/{BAG_CATS[c][1]}" for c in CFG.get("bagdady_cats", list(BAG_CATS)) if c in BAG_CATS]:
-                if u not in bg["cat_seen"]:
-                    bg["cat_seen"].append(u); bg["cat_queue"].insert(0, u)
-            bg["cats_found"] = True
-            log("bagdady sections:", len(bg["cat_queue"]))
-        except Exception as e:
-            log("bagdady cdx error", e)
-            bg["last_err"] = f"cdx: {e}"
-            return
+        for u in [f"{BAG}/{BAG_CATS[c][1]}" for c in CFG.get("bagdady_cats", list(BAG_CATS)) if c in BAG_CATS]:
+            if u not in bg["cat_seen"]:
+                bg["cat_seen"].append(u); bg["cat_queue"].append(u)
+        bg["cats_found"] = True
+        log("bagdady sections:", len(bg["cat_queue"]))
     # 2) صفحات الأقسام ← الفنانين
     cat_used = 0
-    while bg["cat_queue"] and used < budget and cat_used < 10:  # 10 صفحات أقسام بس كل مرة، والباقي للفنانين
+    while bg["cat_queue"] and used < budget and cat_used < 10 and time.time() < DEADLINE[0]:  # 10 صفحات أقسام بس كل مرة، والباقي للفنانين
         cat_used += 1
         cu = bg["cat_queue"].pop(0)
         used += 1
@@ -945,7 +944,7 @@ def bagdady_crawl(s, budget=40):
         rest = bg["singers"][bg["singer_i"]:]
         random.shuffle(rest)
         bg["singers"][bg["singer_i"]:] = rest
-    while bg["singer_i"] < len(bg["singers"]) and used < budget:
+    while bg["singer_i"] < len(bg["singers"]) and used < budget and time.time() < DEADLINE[0]:
         lab, sg = bg["singers"][bg["singer_i"]]
         bg["singer_i"] += 1
         try:
@@ -969,7 +968,7 @@ def bagdady_crawl(s, budget=40):
             songs.setdefault(sid, html_lib.unescape(title).strip())
         bg["song_pages"] = bg.get("song_pages", 0) + len(songs)
         titles, folders = {}, set()
-        for sid in list(songs)[:4]:  # كم صفحة استماع: نعرف منها مجلد الفنان وأسماء الأغاني بالعربي
+        for sid in list(songs)[:2]:  # كم صفحة استماع: نعرف منها مجلد الفنان وأسماء الأغاني بالعربي
             try:
                 ph = wb(f"{BAG}/song_listen_{sid}.html"); used += 1
             except Exception:
@@ -1266,21 +1265,25 @@ def main():
     if CFG.get("bagdady_only", True):
         # الوضع الحالي: بس أغاني بغدادي (اماراتي، سوري، سعودي، مغربي، مصري) لفنانين مو مشهورين
         start = time.time()
+        DEADLINE[0] = start + float(os.environ.get("RUN_MINUTES") or CFG.get("run_minutes", 12)) * 60
         total = 0
-        while time.time() - start < float(os.environ.get("RUN_MINUTES") or CFG.get("run_minutes", 12)) * 60:
+        tg("sendMessage", chat_id=CHAT_ID, text="▶️ بديت أدور ببغدادي (اماراتي، سوري، سعودي، مغربي، مصري)...") if not s.get("hello_v4") else None
+        s["hello_v4"] = True
+        while time.time() < DEADLINE[0]:
             try:
-                if len(s["files"]) < 30:
-                    bagdady_crawl(s, budget=25)
+                if len(s["files"]) < 15:
+                    bagdady_crawl(s, budget=8)  # دفعات صغيرة: يدوّر شوي ويرسل على طول
                     save_state(s)
-                n = send_files(s, limit=10)
+                n = send_files(s, limit=5)
                 total += n
                 save_state(s)
                 handle_updates(s)
-                if n == 0 and not s["files"] and s["bg"]["singer_i"] >= len(s["bg"]["singers"]) and not s["bg"]["cat_queue"]:
+                bg = s["bg"]
+                if n == 0 and not s["files"] and bg.get("cats_found") and not bg["cat_queue"] and bg["singer_i"] >= len(bg["singers"]) > 0:
                     break  # خلص كل شي
             except Exception as e:
                 log("bagdady failed", e)
-                time.sleep(30)
+                time.sleep(20)
         log("bagdady sent this run:", total)
         save_state(s)
         return
