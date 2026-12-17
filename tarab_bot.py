@@ -3,6 +3,7 @@
 يشتغل مرة وحدة كل ما ينادى (GitHub Actions يناديه كل ساعة) ويحفظ حالته في state.json.
 ما يحتاج مكتبات خارجية."""
 import json, os, random, re, sys, time, uuid, urllib.parse, urllib.request
+import html as html_lib
 from datetime import datetime, timezone, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -95,7 +96,7 @@ def names(s):
 
 
 HELP = ("أوامر صياد الطرب:\n"
-        "/add اسم1، اسم2 ← يضيف أسماء\n/del اسم ← يشيل اسم\n/names ← الأسماء الحالية\n"
+        "/add اسم1، اسم2 ← يضيف أسماء\n/del اسم1، اسم2 ← يشيل أسماء ويمنع أغانيهم\n/names ← الأسماء الحالية\n"
         "/stats ← الإحصائيات\n/pause ← يوقف صيد الأغاني ويركز على صيد أسماء الفنانين\n/resume ← يرجع صيد الأغاني\n"
         "/year 2012 ← أغاني سنة وحدة بس · /year off ← كل السنين\n/artists ← إحصائيات صيد الأسماء\n/status ← حالة البوت كاملة (بغدادي ويوتيوب)\n\n"
         "بقوائم الفنانين: اضغط /a12 يضيف الاسم كامل، و /f12 يضيف اسم العائلة بس.\n\n"
@@ -165,14 +166,17 @@ def handle_updates(s):
                     s["removed_names"].remove(n)
                 if n not in names(s):
                     s["extra_names"].append(n)
+            BLOCKED[0] = [norm_ar(x) for x in s["removed_names"]]
             tg("sendMessage", chat_id=CHAT_ID, text=(f"ضفت {len(new)} اسم ✅ (المجموع الحين: {len(names(s))})" if new else "اكتب الاسم بعد /add"))
         elif cmd == "/del":
-            n = arg.strip()
-            if n in s["extra_names"]:
-                s["extra_names"].remove(n)
-            elif n:
-                s["removed_names"].append(n)
-            tg("sendMessage", chat_id=CHAT_ID, text="شلت: " + n)
+            gone = [x.strip() for x in re.split(r"[،,\n]", arg) if x.strip()]
+            for n in gone:
+                if n in s["extra_names"]:
+                    s["extra_names"].remove(n)
+                if n not in s["removed_names"]:
+                    s["removed_names"].append(n)
+            BLOCKED[0] = [norm_ar(x) for x in s["removed_names"]]
+            tg("sendMessage", chat_id=CHAT_ID, text=(f"شلت {len(gone)} اسم 🗑️ ولا راح يجيك لهم شي (المجموع الحين: {len(names(s))})" if gone else "اكتب الاسم بعد /del"))
         elif cmd == "/names":
             nm = names(s)
             tg("sendMessage", chat_id=CHAT_ID, text=f"عدد الفنانين اللي أدور لهم: {len(nm)}")
@@ -410,6 +414,7 @@ def norm_ar(t):
 
 
 ONLY_YEAR = [None]
+BLOCKED = [[]]  # أسماء انشالت بـ /del: ما ينرسل لهم شي
 DESC_JUNK = ["تصويري", "تصوير موبايل", "تصوير الموبايل", "تصوير جوال", "حفل ", "حفلة", "حفله", "لايف", "مسرح", "عرس",
              "زفه", "زفة", "مقام", "لطميه", "لطمية", "رادود", "قصيده", "قصيدة", "الشاعر", "تسجيل مباشر", "بث مباشر",
              "من الحفل", "من حفل", "جلسه خاصه", "جلسة خاصة", "concert", "live"]
@@ -437,6 +442,9 @@ def keep(v):
         text = text.replace(norm_ar(w), " ")
     if any(norm_ar(j) in text for j in JUNK):
         return False
+    full = norm_ar(v["t"] + " " + v.get("ch", ""))
+    if any(b and b in full for b in BLOCKED[0]):
+        return False  # فنان مشهور شلناه
     if re.search(r"(?i)\b(rap|rapper|hip ?hop|trap|drill|freestyle|diss|cypher|mahraganat|mahragan|latmiya|latmiyat|latmyat|radood|radud|noha|nohay|hussaini|husseini|muharram|ashura|ya hussain|ya hussein|live|concert|hafla|haflat|wedding|instrumental|karaoke|music only|oud solo|poem|poetry)\b", v["t"] + " " + v.get("ch", "")):
         return False  # ما يبي راب
     if desc_bad(v.get("desc", "")):
@@ -460,8 +468,36 @@ def keep(v):
         # اسم الفنان بالعنوان، أو بالقناة بشرط فيه حصريا/جديد/Official (مو سنة بس)
         if not (in_title or (in_ch and word_sig)):
             return False
+    allt = " " + norm_ar(v["t"] + " " + v.get("ch", "") + " " + v.get("desc", "")) + " "
+    tt = " " + norm_ar(v["t"]) + " "
+    if any(norm_ar(w) in allt for w in NOT_IRAQI) or re.search(r"(?i)egypt|masry|lebanon|morocc|tunis|algeri|sudan|yemen|syria", v["t"] + " " + v.get("ch", "")):
+        return False  # مصري / لبناني / مغربي ... مو عراقي
+    if any(f" {norm_ar(w)} " in tt for w in EGY_WORDS):
+        return False  # لهجة مصرية/شامية بالعنوان (مش، ده، ازاي، ليه، مين ...)
+    if any(norm_ar(x) in tt for x in FAMOUS_AR + FAMOUS_ARAB if len(x) > 6):
+        return False  # مطرب مشهور
+    if not n and not any(norm_ar(w) in allt for w in IRAQI_WORDS) and not re.search(r"(?i)iraq", v["t"] + " " + v.get("ch", "") + " " + v.get("desc", "")):
+        return False  # ما فيه اسم من فنانينك ولا أي دليل إنها عراقية
     ty = title_year(v["t"])
     return not ty or ty >= CFG["oldest_year"]
+
+
+IRAQI_WORDS = ["عراقي", "عراقيه", "العراق", "عراقية", "بغداد", "البصره", "بصراوي", "الموصل", "موصلي", "الناصريه", "العماره",
+               "الديوانيه", "السماوه", "الكوت", "الحله", "كربلائي", "النجف", "الانبار", "الرمادي", "الفلوجه", "ديالى", "كركوك",
+               "اربيل", "سامراء", "تكريت", "الجنوب", "جنوبي", "ريفي", "منو", "شلون", "هواي", "يمه", "يبه", "خويه", "مضيع"]
+NOT_IRAQI = ["مصري", "مصريه", "مصر", "المصري", "لبناني", "لبنانيه", "مغربي", "مغربيه", "تونسي", "جزائري", "ليبي", "سوداني",
+             "يمني", "يمنيه", "تركيه", "خليجي", "سعودي", "كويتي", "اماراتي", "سوري", "سوريه", "اردني", "فلسطيني",
+             "مهرجان", "مهرجانات", "شعبي", "حماقي", "بلدي"]
+EGY_WORDS = ["مش", "ده", "دي", "دا", "كده", "كدا", "ازاي", "دلوقتي", "اوي", "فين", "ليه", "امتى", "مين", "بتاع", "التانى",
+             "التاني", "بيصدقك", "عايز", "عاوز", "بحبك", "بقى", "خلاص كده", "اللى"]
+FAMOUS_ARAB = ["تامر عاشور", "تامر حسني", "عمرو دياب", "محمد حماقي", "حماقي", "محمد فؤاد", "هاني شاكر", "احمد سعد", "مدحت صالح",
+               "محمد منير", "حسين الجسمي", "محمد عبده", "راشد الماجد", "عبدالمجيد عبدالله", "عبد المجيد عبدالله", "رابح صقر",
+               "اصاله", "احلام", "شيرين", "انغام", "اليسا", "نانسي عجرم", "هيفاء", "وائل كفوري", "وائل جسار", "راغب علامه",
+               "جورج وسوف", "ملحم زين", "ناصيف زيتون", "فضل شاكر", "محمد الشحي", "عيضه المنهالي", "ميحد حمد",
+               "بلقيس", "ديانا حداد", "نوال الكويتيه", "عبدالله الرويشد", "نبيل شعيل", "فهد الكبيسي", "ماجد المهندس",
+               "كاظم الساهر", "رحمه رياض", "سيف نبيل", "نور الزين", "حسام الرسام", "نصرت البدر", "محمود التركي",
+               "حاتم العراقي", "علي جاسم", "اصيل هميم", "محمد السالم", "وليد الشامي", "احمد المصلاوي", "شذى حسون",
+               "مصطفى العبدالله", "هيثم يوسف", "علي صابر", "اسماعيل الفروجي", "عمر العبدالله", "محمد الفارس"]
 
 
 def score(v, s):
@@ -562,6 +598,13 @@ def mine_channels(s, max_pages=60):
     if not YT_KEY:
         return
     chans = s.setdefault("chans", {})
+    if not s.get("chans_reset_v3"):  # بعد شرط "لازم عراقية": نبدأ القنوات من جديد إلا اللي عجبتك
+        for cid in list(chans):
+            if not chans[cid].get("liked"):
+                del chans[cid]
+        s["cands"] = {k: v for k, v in s["cands"].items() if not v.get("from_ch")}
+        s["chans_reset_v3"] = True
+        s["chans_reset_v2"] = True
     if not s.get("chans_reset_v2"):
         for c in chans.values():
             if not c.get("liked"):
@@ -673,11 +716,22 @@ def send_youtube(s):
     cur = cur + ["📺 قنوات الطرب"]
     pick = []
     per_run = CFG.get("youtube_per_hour", 100)
+    day = NOW.strftime("%Y-%m-%d")
+    chd = s.setdefault("ch_day", {})
+    if chd.get("_day") != day:
+        chd.clear(); chd["_day"] = day
+    used_ch = set()
     while len(pick) < per_run and any(by_name[n] for n in order):
         for n in order:
-            if by_name[n] and len(pick) < per_run:
-                pick.append(by_name[n].pop(0))
+            while by_name[n] and len(pick) < per_run:
+                vid, v = by_name[n].pop(0)
+                c = v.get("cid") or v["ch"]
+                if c in used_ch or chd.get(c, 0) >= 3:
+                    continue  # تنويع: قناة وحدة = أغنية وحدة كل ساعة، و3 باليوم كحد أقصى
+                used_ch.add(c); chd[c] = chd.get(c, 0) + 1
+                pick.append((vid, v))
                 s["yt_last"][n] = time.time()
+                break
     # كل أغنية برسالة لحالها، مع صورتها وأزرار ❤️/❌
     for vid, v in pick:
         ty = title_year(v["t"])
@@ -856,7 +910,14 @@ def bagdady_crawl(s, budget=40):
             elif cid and re.search(rf"/cat/{cid}-", l) and l not in bg["cat_seen"]:
                 bg["cat_seen"].append(l); bg["cat_queue"].append(l)
         time.sleep(0.7)
-    # 3) الفنانين بالترتيب العشوائي ← صفحات الأغاني ← الملفات
+    # 3) الفنانين بالترتيب العشوائي ← صفحة "جميع الاغاني" ← صفحة استماع ← مجلد الأغاني على s1.bagdady.com
+    #    (الملفات الحقيقية على s1.bagdady.com/songs/<مجلد الفنان>/ ، ونجيب من فهرس الأرشيف اللي محفوظ منها فعلاً)
+    if not bg.get("v3"):
+        bg["v3"] = True
+        bg["singer_i"] = 0
+        bg["singers_done"] = bg["audio_found"] = bg["song_pages"] = 0
+        bg["warned"] = False
+        s["files"] = [f for f in s["files"] if f.get("v3")]
     if bg["singer_i"] < len(bg["singers"]):  # خلط عشوائي للي ما انفتحوا لسه
         rest = bg["singers"][bg["singer_i"]:]
         random.shuffle(rest)
@@ -864,43 +925,54 @@ def bagdady_crawl(s, budget=40):
     while bg["singer_i"] < len(bg["singers"]) and used < budget:
         lab, sg = bg["singers"][bg["singer_i"]]
         bg["singer_i"] += 1
-        sid = sg.split("-")[0]
         try:
-            html = wb(f"{BAG}/singer/{sg}.html"); used += 1
+            html = wb(f"{BAG}/singer/{sg}-songs.html"); used += 1
         except Exception as e:
             log("singer fetch fail", sg, e)
             bg["last_err"] = f"singer: {e}"
             continue
-        audio = page_audio(html)
-        songs = []
-        for l in page_links(html):
-            if not l.startswith(BAG):
-                continue
-            if re.search(r"/(singer|cat|news|video|clip|album|forum)", l):
-                continue
-            if re.search(r"/(song|songs|play|listen|mp3|download|audio)[^/]*/\d+", l) or re.search(r"/\d+-[^/]+\.html$", l):
-                songs.append(l)
-        for su in songs[:8]:
-            if used >= budget + 20:
-                break
+        m = re.search(r'<span class="title">([^<]+)</span>', html)
+        artist = html_lib.unescape(m.group(1)).strip() if m else sg.split("-", 1)[-1].replace("-", " ")
+        songs = {}
+        for sid, title in re.findall(r'href="[^"]*song_listen_(\d+_\d+)\.html"[^>]*title="([^"]+)"', html):
+            songs.setdefault(sid, html_lib.unescape(title).strip())
+        bg["song_pages"] = bg.get("song_pages", 0) + len(songs)
+        titles, folders = {}, set()
+        for sid in list(songs)[:4]:  # كم صفحة استماع: نعرف منها مجلد الفنان وأسماء الأغاني بالعربي
             try:
-                audio |= page_audio(wb(su)); used += 1
-                time.sleep(0.5)
+                ph = wb(f"{BAG}/song_listen_{sid}.html"); used += 1
             except Exception:
-                pass
-        artist = sg.split("-", 1)[1].replace("-", " ") if "-" in sg else sg
+                continue
+            fm = re.search(r"""file\s*:\s*["']([^"']+\.(?:mp3|m4a|wma))["']""", ph, re.I)
+            if fm:
+                fu = fm.group(1)
+                titles[fname(fu).lower()] = songs[sid]
+                mm = re.search(r"(s\d+\.bagdady\.com/songs/[^/]+)/", fu, re.I)
+                if mm:
+                    folders.add(re.sub(r"^www\.", "", mm.group(1).lower()))
+            time.sleep(0.4)
+        audio = []
+        for fo in folders:
+            try:
+                rows = http("https://web.archive.org/cdx/search/cdx?" + urllib.parse.urlencode(
+                    {"url": fo + "/", "matchType": "prefix", "fl": "original,length", "collapse": "urlkey",
+                     "filter": ["statuscode:200", "mimetype:audio.*"], "output": "json", "limit": "500"}, doseq=True), timeout=120)
+                used += 1
+                for u, ln in rows[1:]:
+                    if ln.isdigit() and int(ln) > 300_000:
+                        audio.append(u.replace(":80/", "/"))
+            except Exception as e:
+                log("cdx folder fail", fo, e)
         for a in audio:
-            if a not in s["sent"] and not any(f["url"] == a for f in s["files"]):
-                s["files"].append({"url": f"https://web.archive.org/web/2022id_/{a}", "t": fname(a),
-                                   "src": f"بغدادي · {lab} · {artist}", "q": artist, "bag": True})
-        log("singer", sg, lab, "songs", len(songs), "audio", len(audio))
+            url = f"https://web.archive.org/web/2022id_/{a}"
+            if url not in s["sent"] and not any(f["url"] == url for f in s["files"]):
+                t = titles.get(fname(a).lower()) or re.sub(r"\.(mp3|m4a|wma)$", "", urllib.parse.unquote(fname(a)), flags=re.I).replace("-", " ")
+                s["files"].append({"url": url, "t": t, "src": f"بغدادي · {lab} · {artist}", "q": artist, "bag": True, "v3": True})
+        log("singer", sg, lab, "songs", len(songs), "folders", folders, "archived", len(audio))
         bg["singers_done"] = bg.get("singers_done", 0) + 1
         bg["audio_found"] = bg.get("audio_found", 0) + len(audio)
-        bg["song_pages"] = bg.get("song_pages", 0) + len(songs)
-        if not bg.get("sample_song") and songs:
-            bg["sample_song"] = songs[0]
         if not bg.get("sample_singer"):
-            bg["sample_singer"] = f"{BAG}/singer/{sg}.html"
+            bg["sample_singer"] = f"{BAG}/singer/{sg}-songs.html"
     if bg.get("singers_done", 0) >= 25 and bg.get("audio_found", 0) == 0 and not bg.get("warned"):
         bg["warned"] = True
         tg("sendMessage", chat_id=CHAT_ID, text=(
@@ -923,6 +995,9 @@ FAMOUS = ["jasmi", "jassmi", "saher", "sahir", "mohandes", "mohandis", "muhandis
           "hussain al deek", "melhem", "wadih", "fairuz", "umm kulthum", "majid al mohandis", "kadim al sahir"]
 
 
+FAMOUS_AR = ['نصرت البدر', 'حسام الرسام', 'لؤي نانا', 'نصر البحار', 'كاظم الساهر', 'ماجد المهندس', 'حاتم العراقي', 'محمود التركي', 'سيف نبيل', 'رحمة رياض', 'نور الزين', 'علي جاسم', 'ياس خضر', 'حسين نعمة', 'سعدون جابر', 'فاضل عواد', 'رياض احمد', 'قحطان العطار', 'كريم منصور', 'مهند محسن', 'اسماعيل الفروجي', 'محمد عبد الجبار', 'محمد عبدالجبار', 'حسن بريسم', 'عمار الديراوي', 'بهاء اليوسف', 'وليد الشامي', 'احمد ستار', 'علي صابر', 'هيثم يوسف', 'محمد السالم', 'احمد المصلاوي', 'اصيل هميم', 'شذى حسون', 'دالي', 'غسان الشامي', 'ياس علي', 'محمد الفارس', 'اياد الخياط', 'حمودي الحارثي', 'مهند خلدون', 'علي العيساوي', 'زياد العمر', 'حسين الغزال', 'علي الدلفي', 'عماد الريحاني', 'ستار سعد', 'صلاح البحر', 'سعد الحلي', 'عباس جميل', 'عبادي العماري', 'سلمان المنكوب', 'حسن خيوكه', 'حسين محب', 'حاكم', 'اسراء الاصيل', 'محمود الفنان', 'كريم حسين', 'محمد المجذوب', 'مصطفى العبدالله', 'بلقيس', 'عبد فلك', 'عبدفلك', 'علاء سعد', 'مصطفى الربيعي', 'حسام كامل', 'احمد جواد', 'عمر محمد', 'ريان', 'يوسف العماني', 'حمزة المحمداوي', 'سرمد الحسن', 'مهند العزاوي', 'محمد عبده', 'عبدالمجيد عبدالله', 'راشد الماجد', 'رابح صقر', 'عبادي الجوهر', 'نبيل شعيل', 'حسين الجسمي', 'احلام', 'اصالة', 'عيضة المنهالي', 'ميحد حمد', 'طلال مداح', 'خالد عبد الرحمن', 'فهد الكبيسي', 'عبدالله الرويشد', 'نوال', 'ديانا حداد', 'ذكرى', 'شيرين', 'انغام', 'اليسا', 'نانسي', 'وائل كفوري', 'راغب علامة', 'عمرو دياب', 'محمد منير', 'ام كلثوم', 'عبد الحليم', 'فيروز', 'صباح فخري', 'جورج وسوف', 'ملحم زين', 'وليد توفيق', 'فضل شاكر', 'مروان خوري', 'ناظم الغزالي', 'مائدة نزهت', 'زهور حسين', 'عفيفة اسكندر', 'داخل حسن', 'حضيري ابو عزيز', 'ناصر حكيم', 'جبار ونيسة', 'يونس العبودي', 'حميد منصور', 'رضا الخياط', 'فؤاد سالم', 'انوار عبد الوهاب', 'مي اكرم', 'سيتا هاكوبيان', 'حسين البصري', 'كريم محمد', 'طالب القرغولي', 'محمد جواد اموري', 'جواد اموري', 'عادل عكلة', 'عبد الجبار الدراجي', 'صلاح عبد الغفور', 'قاسم السلطان', 'مهند البدر', 'علي الحجار', 'حمدي الحارثي']
+
+
 def artist_key(f):
     if f.get("bag"):
         return f.get("q", "")
@@ -936,6 +1011,9 @@ def artist_key(f):
 def is_famous(f, s):
     low = fname(f["url"]).lower()
     k = artist_key(f)
+    na = norm_ar(k)
+    if any(norm_ar(x) == na or (len(x) > 6 and norm_ar(x) in na) for x in FAMOUS_AR + s.get("removed_names", [])):
+        return True
     return k in s["blocked_art"] or any(x in low for x in FAMOUS)
 
 
@@ -967,7 +1045,7 @@ def send_files(s, only_wayback=False):
             s["file_keys"].append(k)
         idx = s["file_keys"].index(k)
         mk = {"inline_keyboard": [[{"text": "🚫 معروف / ما أبيه", "callback_data": f"b:{idx}"}]]}
-        r = tg_audio(CHAT_ID, data, fname(f["url"]), f"🎶 {f['t']}\n📦 {f['src']}\n🎤 الفنان (تقريباً): {k}", f["t"], mk)
+        r = tg_audio(CHAT_ID, data, fname(f["url"]), f"🎶 {f['t']}\n🎤 {k}\n📦 {f['src']}", f["t"], mk)
         if r and r.get("ok"):
             sent_n += 1
     s["files"] = later + s["files"]
@@ -1141,6 +1219,7 @@ def main():
     if not TG_TOKEN:
         sys.exit("TG_TOKEN ناقص")
     s = load_state()
+    BLOCKED[0] = [norm_ar(x) for x in s.get("removed_names", [])]
     ONLY_YEAR[0] = s.get("only_year")
     handle_updates(s)
     if not CHAT_ID:
