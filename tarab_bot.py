@@ -134,7 +134,7 @@ def handle_updates(s):
                 bucket = "good_ch" if act == "l" else "bad_ch"
                 s[bucket][ch] = s[bucket].get(ch, 0) + 1
                 if act == "l":
-                    note_channel(s, c.get("cid", ""), ch, 3)
+                    note_channel(s, c.get("cid", ""), ch, 3, liked=True)
             tg("answerCallbackQuery", callback_query_id=cq["id"], text="تمام ✔")
             kb = (cq["message"].get("reply_markup") or {}).get("inline_keyboard", [])
             for row in kb:
@@ -223,7 +223,7 @@ def name_queries(n):
     cy = NOW.year
     out = []
     out.append(f"{n} حصريا")  # ما نبحث بالاسم لحاله: يجيب أي شي مو أغاني
-    out += [f"{n} {w}" for w in CFG["words"] if w not in ("حصريا", "اغنية")]
+    out += [f"{n} {w}" for w in ("طرب", "حزين")]
     out.append(f"{n} جديد")
     out += [f"{n} {y}" for y in range(CFG["focus_from"], CFG["focus_to"] + 1)]
     if CFG.get("search_current_year", True):
@@ -266,7 +266,16 @@ def title_year(t):
     return int(m.group()) if m else None
 
 
-JUNK = ["لطمية", "لطميه", "لطميات", "رادود", "الرادود", "رواديد", "حسيني", "حسينيه", "حسينية", "موكب", "مواكب",
+JUNK = ["تكبيرات", "تكبير", "مزمار", "شعبي", "مصري", "مصريه", "روقان", "حمص", "المنتخب", "كاس العالم", "كأس العالم",
+        "تصفيات", "مباراه", "مباراة", "بمناسبه", "بمناسبة", "تهنئه", "تهنئة", "رد على", "ردا على", "صدام", "البعث",
+        "سياسي", "سياسيه", "انتخابات", "ثوره", "ثورة", "تشرين", "الحشد", "شهيد", "شهداء", "رثاء", "مولد", "نشيد",
+        "انشوده", "انشودة", "اناشيد", "حفله", "حفلة", "حفلات", "مقام", "مقامات", "لايف", "سهره", "سهرة", "عرس", "اعراس", "زفه", "زفة", "زفات",
+        "مباشر", "بث مباشر", "كونسرت", "مسرح", "فرح ", "مهرجان", "دبكات", "ردح",
+        "شيعي", "شيعيه", "شيعية", "كربلاء", "كربلا", "الكاظم", "استشهاد", "ولادة الامام", "مولد الامام", "السيدة زينب",
+        "الزهراء", "ابو الفضل", "ابا الفضل", "العباس", "الكفيل", "قمر بني هاشم", "النجف الاشرف", "يا علي", "حيدر الكرار",
+        "معزوفه", "معزوفة", "معزوفات", "عزف", "موسيقى فقط", "موسيقى بدون", "بدون كلمات", "موسيقى هادئه", "موسيقى هادئة",
+        "كاريوكي", "قصيده", "قصيدة", "قصائد", "شعر شعبي", "شعر عراقي", "شعر حزين", "شعر شعبى", "ابيات", "الشاعر",
+        "شاعر", "هوسه", "هوسة", "هوسات", "دارمي", "خواطر", "اشعار", "أشعار", "لطمية", "لطميه", "لطميات", "رادود", "الرادود", "رواديد", "حسيني", "حسينيه", "حسينية", "موكب", "مواكب",
         "نعي", "عزاء", "محرم", "عاشوراء", "ياحسين", "يا حسين", "ابا عبدالله", "اباعبدالله", "يا زهراء", "يازهراء",
         "يا علي مدد", "قصيده حسينيه", "قصيدة حسينية", "مجلس عزاء", "زيارة الاربعين", "زياره الاربعين", "اهل البيت",
         "الامام الحسين", "الامام علي", "المهدي", "ردة حسينية", "شور حسيني", "راب", "الراب", "هيب هوب", "هب هوب", "تراب ", "دريل", "فري ستايل", "فريستايل", "دس تراك", "مهرجان",
@@ -360,14 +369,16 @@ def norm_ar(t):
 
 def keep(v):
     mins = v["d"] / 60
-    if v["v"] > CFG["max_views"] or mins < CFG["min_minutes"] or mins > CFG["max_minutes"]:
+    if v["v"] > CFG["max_views"] or mins < CFG["min_minutes"] or mins > min(CFG["max_minutes"], 6):  # أكثر من 6 دقايق غالباً مو أغنية
         return False
     if v["v"] < CFG.get("min_views", 150):
         return False
     text = norm_ar(v["t"] + " " + v.get("ch", ""))
+    for w in (v.get("n") or "").split():  # لو اسم الفنان نفسه فيه كلمة ممنوعة (مثل "الشاعر") لا تحسبها
+        text = text.replace(norm_ar(w), " ")
     if any(norm_ar(j) in text for j in JUNK):
         return False
-    if re.search(r"(?i)\b(rap|rapper|hip ?hop|trap|drill|freestyle|diss|cypher|mahraganat|mahragan|latmiya|latmiyat|latmyat|radood|radud|noha|nohay|hussaini|husseini|muharram|ashura|ya hussain|ya hussein)\b", v["t"] + " " + v.get("ch", "")):
+    if re.search(r"(?i)\b(rap|rapper|hip ?hop|trap|drill|freestyle|diss|cypher|mahraganat|mahragan|latmiya|latmiyat|latmyat|radood|radud|noha|nohay|hussaini|husseini|muharram|ashura|ya hussain|ya hussein|live|concert|hafla|haflat|wedding|instrumental|karaoke|music only|oud solo|poem|poetry)\b", v["t"] + " " + v.get("ch", "")):
         return False  # ما يبي راب
     if not clear_title(v["t"]):
         return False
@@ -453,11 +464,13 @@ def youtube_search(s):
 
 
 # ---------------- قراءة قنوات الطرب (نقطة وحدة لكل 50 فيديو بدل 100 للبحث) ----------------
-def note_channel(s, cid, title, pts):
+def note_channel(s, cid, title, pts, liked=False):
     if not cid:
         return
     c = s.setdefault("chans", {}).setdefault(cid, {"t": title, "pts": 0, "tok": None, "done": False, "found": 0})
     c["pts"] += pts
+    if liked:
+        c["liked"] = c.get("liked", 0) + 1
 
 
 def channel_name_for(title, s):
@@ -474,7 +487,15 @@ def mine_channels(s, max_pages=60):
     if not YT_KEY:
         return
     chans = s.setdefault("chans", {})
-    ready = [(cid, c) for cid, c in chans.items() if not c["done"] and c["pts"] >= 2 and s["bad_ch"].get(c["t"], 0) < 2]
+    if not s.get("chans_reset_v2"):
+        for c in chans.values():
+            if not c.get("liked"):
+                c["pts"] = min(c["pts"], 2); c["done"] = False; c["tok"] = None
+        s["cands"] = {k: v for k, v in s["cands"].items() if not v.get("from_ch")}
+        s["chans_reset_v2"] = True
+    # بس القنوات اللي ضغطت فيها ❤️، أو اللي طلع منها كثير أغاني مطابقة لأسمائك
+    ready = [(cid, c) for cid, c in chans.items() if not c["done"] and c["pts"] >= 2
+             and s["bad_ch"].get(c["t"], 0) < 1]  # أول ❌ على قناة يوقفها
     ready.sort(key=lambda x: -x[1]["pts"])
     pages = 0
     sent = set(s["sent"])
@@ -559,7 +580,7 @@ def send_youtube(s):
     cur = names(s)
     by_name = {}
     for k, v in s["cands"].items():
-        if k in sent or s["bad_ch"].get(v["ch"], 0) >= 2:
+        if k in sent or s["bad_ch"].get(v["ch"], 0) >= 2 or not keep(v):
             continue
         if AI_KEY and v.get("ai") is not True:
             continue  # Claude ما وافق عليها (أو لسه ما فحصها)
@@ -937,7 +958,7 @@ def add_artist(s, name, src):
 
 
 def mine_queries():
-    terms = ["طرب عراقي حزين", "اغاني عراقية حزينة", "اغنية عراقية حصريا", "جلسة طرب عراقي", "اغنية عراقية طرب"]
+    terms = ["طرب عراقي حزين", "اغاني عراقية حزينة", "اغنية عراقية حصريا", "اغنية عراقية طرب"]
     return [f"{t} {y}" for y in range(CFG["focus_from"], CFG["focus_to"] + 1) for t in terms]
 
 
