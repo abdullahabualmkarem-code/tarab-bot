@@ -165,7 +165,7 @@ def handle_updates(s):
                     s["removed_names"].remove(n)
                 if n not in names(s):
                     s["extra_names"].append(n)
-            tg("sendMessage", chat_id=CHAT_ID, text="ضفت: " + "، ".join(new) if new else "اكتب الاسم بعد /add")
+            tg("sendMessage", chat_id=CHAT_ID, text=(f"ضفت {len(new)} اسم ✅ (المجموع الحين: {len(names(s))})" if new else "اكتب الاسم بعد /add"))
         elif cmd == "/del":
             n = arg.strip()
             if n in s["extra_names"]:
@@ -174,7 +174,15 @@ def handle_updates(s):
                 s["removed_names"].append(n)
             tg("sendMessage", chat_id=CHAT_ID, text="شلت: " + n)
         elif cmd == "/names":
-            tg("sendMessage", chat_id=CHAT_ID, text="الأسماء:\n" + "\n".join(names(s)))
+            nm = names(s)
+            tg("sendMessage", chat_id=CHAT_ID, text=f"عدد الفنانين اللي أدور لهم: {len(nm)}")
+            chunk = ""
+            for n in nm:  # تلقرام ما يقبل أكثر من 4096 حرف بالرسالة
+                if len(chunk) + len(n) + 3 > 3800:
+                    tg("sendMessage", chat_id=CHAT_ID, text=chunk); chunk = ""
+                chunk += n + "، "
+            if chunk:
+                tg("sendMessage", chat_id=CHAT_ID, text=chunk)
         elif cmd == "/stats":
             liked = sum(1 for v in s["marks"].values() if v == "l")
             tg("sendMessage", chat_id=CHAT_ID, text=(
