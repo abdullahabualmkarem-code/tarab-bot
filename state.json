@@ -109,7 +109,10 @@
 "عادل مختار 2012",
 "جديد حصريا عراقي 2012",
 "اللامي 2012",
-"الحيري 2012"
+"الحيري 2012",
+"official عراقي 2012",
+"حنين الحيري 2012",
+"الزين 2012"
 ],
 "cycle": 0,
 "after": null,
@@ -2873,6 +2876,32 @@
 "q": "مختار 2012",
 "n": "مختار",
 "cid": "UCD_yVWV2d1s8QTkAnqH_KXQ"
+},
+"NMvJeJSOWz4": {
+"t": "طارت منك الطيرة جلال الزين 2012   YouTube",
+"ch": "عباس المندلاوي كوردي",
+"at": "2012-10-11T11:58:17Z",
+"desc": "رؤؤ99ؤؤ99ؤؤعهــ",
+"v": 5377,
+"l": 18,
+"c": 2,
+"d": 295,
+"q": "الزين 2012",
+"n": "الزين",
+"cid": "UCrYOtddIiu5gf_y-b8xadIQ"
+},
+"rJ_ns5B_BmY": {
+"t": "دوبني فيك - شادي الزين 2012",
+"ch": "shadi alzien",
+"at": "2012-05-01T15:01:10Z",
+"desc": "aleppo - syria - 00963-988981567",
+"v": 2714,
+"l": 33,
+"c": 1,
+"d": 252,
+"q": "الزين 2012",
+"n": "الزين",
+"cid": "UCxE-aH2hG-UYwbp3ac0yizw"
 }
 },
 "sent": [
@@ -3350,7 +3379,9 @@
 "dKn1ZmU7mXE",
 "HMg6kK431Iw",
 "uMjK185V4Y8",
-"-Bg7IXa-Py4"
+"-Bg7IXa-Py4",
+"rJ_ns5B_BmY",
+"NMvJeJSOWz4"
 ],
 "marks": {
 "o4sHE5pfPT8": "n",
@@ -4682,7 +4713,7 @@
 ],
 "tg_offset": 30069982,
 "quota_day": "2026-12-17",
-"quota": 6629,
+"quota": 6932,
 "paused": false,
 "art": {
 "حسين الأعظمي": {
@@ -5565,7 +5596,7 @@
 "السعداوي": 1797513039.2975423,
 "📺 قنوات الطرب": 1797522174.4853234,
 "الناصري": 1797513039.2975078,
-"الزين": 1797511990.4968355,
+"الزين": 1797544219.495105,
 "البياتي": 1797524307.7089703,
 "العيشة": 1797513039.2975073,
 "الصياد": 1797536997.0185368,
@@ -5807,11 +5838,25 @@
 "tok": null,
 "done": false,
 "found": 0
+},
+"UCrYOtddIiu5gf_y-b8xadIQ": {
+"t": "عباس المندلاوي كوردي",
+"pts": 1,
+"tok": null,
+"done": false,
+"found": 0
+},
+"UCxE-aH2hG-UYwbp3ac0yizw": {
+"t": "shadi alzien",
+"pts": 1,
+"tok": null,
+"done": false,
+"found": 0
 }
 },
 "chans_reset_v2": true,
 "only_year": 2012,
-"gen_i": 4,
+"gen_i": 5,
 "chans_reset_v3": true,
 "ch_day": {
 "_day": "2026-12-17",
@@ -5833,6 +5878,8 @@
 "UC6RO9nNCFQoorNjOMyv6xzw": 1,
 "UCBS4Rzeh9Sy_SL9wIxFCU4Q": 1,
 "UCTGbkZa-1RRAouaaaF3-48Q": 2,
-"UCD_yVWV2d1s8QTkAnqH_KXQ": 1
+"UCD_yVWV2d1s8QTkAnqH_KXQ": 1,
+"UCxE-aH2hG-UYwbp3ac0yizw": 1,
+"UCrYOtddIiu5gf_y-b8xadIQ": 1
 }
 }
