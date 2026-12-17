@@ -2,8 +2,8 @@ name: tarab-hunter
 
 on:
   schedule:
-    - cron: "17 * * * *"   # كل ساعة
-  workflow_dispatch:        # زر تشغيل يدوي
+    - cron: "17 * * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
       - name: Run bot
@@ -24,6 +24,7 @@ jobs:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RUN_MINUTES: "45"
         run: python3 tarab_bot.py
       - name: Save state
         run: |
