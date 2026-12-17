@@ -91,7 +91,8 @@ def tg_audio(chat, data, filename, caption, title, markup=None):
 
 
 def names(s):
-    out = [n for n in CFG["names"] + s["extra_names"] if n not in s["removed_names"]]
+    fam = {norm_ar(x) for x in FAMOUS_AR + FAMOUS_ARAB}
+    out = [n for n in CFG["names"] + s["extra_names"] if n not in s["removed_names"] and norm_ar(n) not in fam]
     return list(dict.fromkeys(out))
 
 
@@ -408,7 +409,7 @@ def song_score(v, s):
 
 def norm_ar(t):
     t = (t or "").lower()
-    for a, b in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ة", "ه"), ("ى", "ي"), ("ـ", "")):
+    for a, b in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ة", "ه"), ("ى", "ي"), ("ـ", ""), ("ظ", "ض"), ("ؤ", "و"), ("ئ", "ي")):
         t = t.replace(a, b)
     return re.sub(r"[\u064b-\u0652]", "", t)
 
@@ -476,12 +477,17 @@ def keep(v):
         return False  # لهجة مصرية/شامية بالعنوان (مش، ده، ازاي، ليه، مين ...)
     if any(norm_ar(x) in tt for x in FAMOUS_AR + FAMOUS_ARAB if len(x) > 6):
         return False  # مطرب مشهور
+    if any(f" {norm_ar(w)} " in tt for w in FAMOUS_FAMILY) or re.search(
+            r"(?i)\b(ka[dz]h?[ie]?m|kadm|kathem)\W*(al)?\W*s[ae]h[ie]r|tamer\W*(ashour|hosny|hosni)|amr\W*diab|jassmi|jasmi|"
+            r"majid\W*al\W*mohand|nasrat|hussam\W*al\W*rassam|mahmoud\W*al\W*turki|saif\W*nabeel|rahma\W*riad|noor\W*al\W*zain", v["t"]):
+        return False  # مشهور (حتى لو الاسم مكتوب غلط أو بالإنجليزي)
     if not n and not any(norm_ar(w) in allt for w in IRAQI_WORDS) and not re.search(r"(?i)iraq", v["t"] + " " + v.get("ch", "") + " " + v.get("desc", "")):
         return False  # ما فيه اسم من فنانينك ولا أي دليل إنها عراقية
     ty = title_year(v["t"])
     return not ty or ty >= CFG["oldest_year"]
 
 
+FAMOUS_FAMILY = ["الساهر", "الجسمي", "حماقي", "الرويشد", "المهندس ماجد", "نصرت", "الرسام حسام", "كاضم", "كاظم"]
 IRAQI_WORDS = ["عراقي", "عراقيه", "العراق", "عراقية", "بغداد", "البصره", "بصراوي", "الموصل", "موصلي", "الناصريه", "العماره",
                "الديوانيه", "السماوه", "الكوت", "الحله", "كربلائي", "النجف", "الانبار", "الرمادي", "الفلوجه", "ديالى", "كركوك",
                "اربيل", "سامراء", "تكريت", "الجنوب", "جنوبي", "ريفي", "منو", "شلون", "هواي", "يمه", "يبه", "خويه", "مضيع"]
@@ -931,7 +937,7 @@ def bagdady_crawl(s, budget=40):
             log("singer fetch fail", sg, e)
             bg["last_err"] = f"singer: {e}"
             continue
-        m = re.search(r'<span class="title">([^<]+)</span>', html)
+        m = re.search(r'<span class="title">([^<]+)</span>', html) or re.search(r"<title>\s*(?:اغاني\s+)?([^<]+?)\s+-\s+", html)
         artist = html_lib.unescape(m.group(1)).strip() if m else sg.split("-", 1)[-1].replace("-", " ")
         songs = {}
         for sid, title in re.findall(r'href="[^"]*song_listen_(\d+_\d+)\.html"[^>]*title="([^"]+)"', html):
