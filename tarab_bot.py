@@ -204,9 +204,9 @@ def handle_updates(s):
 def name_queries(n):
     cy = NOW.year
     out = []
-    if CFG.get("search_bare_name", True):
-        out.append(n)
-    out += [f"{n} {w}" for w in CFG["words"]]
+    out.append(f"{n} حصريا")  # ما نبحث بالاسم لحاله: يجيب أي شي مو أغاني
+    out += [f"{n} {w}" for w in CFG["words"] if w not in ("حصريا", "اغنية")]
+    out.append(f"{n} جديد")
     out += [f"{n} {y}" for y in range(CFG["focus_from"], CFG["focus_to"] + 1)]
     if CFG.get("search_current_year", True):
         out += [f"{n} {cy}", f"{n} حصريا {cy}"]
@@ -248,10 +248,77 @@ def title_year(t):
     return int(m.group()) if m else None
 
 
+JUNK = ["موال", "مواويل", "ابوذية", "ابوذيه", "قران", "قرآن", "سورة", "سوره", "القارئ", "القارى", "تلاوة", "تلاوه", "دعاء", "خطبة", "محاضرة", "تعلم", "رسم",
+        "درس", "شرح", "كلمة", "كلمه", "لقاء", "مقابلة", "مقابله", "برنامج", "حلقة", "حلقه", "اخبار", "أخبار", "تقرير",
+        "لعبة", "لعبه", "game", "gameplay", "spider", "سبايدر", "ماين كرافت", "minecraft", "طبخ", "وصفة", "مباراة",
+        "اهداف", "أهداف", "فلوق", "vlog", "انتخاب", "مؤتمر", "ندوة", "بودكاست", "podcast", "tutorial", "unboxing"]
+
+
+SIGNAL_WORDS = ["حصريا", "حصري", "جديد", "جديده", "جديدة", "الفنان", "فنان", "توزيع", "اغنيه", "اغنية", "اغاني",
+                "official", "exclusive", "new song", "video clip", "music video", "7sryan", "hasriyan", "jdid", "jadeed"]
+
+# مطابقة الاسم لو العنوان بالانقليزي المعرّب (Haider Murad = حيدر مراد)
+AR2LAT = {"ح": "h", "ه": "h", "خ": "h", "ك": "k", "ق": "k", "س": "s", "ص": "s", "ث": "s", "ش": "s", "ت": "t", "ط": "t",
+          "ة": "h", "د": "d", "ض": "d", "ذ": "z", "ظ": "z", "ز": "z", "ج": "j", "غ": "j", "ف": "f", "ب": "b", "ل": "l",
+          "م": "m", "ن": "n", "ر": "r", "پ": "b", "چ": "s", "گ": "j", "ڤ": "f"}
+
+
+def skel_ar(w):
+    out = "".join(AR2LAT.get(c, "") for c in norm_ar(w))
+    return re.sub(r"(.)\1+", r"\1", out)
+
+
+def skel_lat(t):
+    t = t.lower()
+    for a, b in (("kh", "h"), ("sh", "s"), ("ch", "s"), ("th", "t"), ("dh", "z"), ("gh", "j"), ("ph", "f"),
+                 ("q", "k"), ("c", "k"), ("g", "j"), ("x", "ks"), ("v", "f"), ("p", "b"),
+                 ("7", "h"), ("5", "h"), ("6", "t"), ("9", "k"), ("8", "k"), ("3", ""), ("2", "")):
+        t = t.replace(a, b)
+    t = re.sub(r"[aeiouyw'`]", "", t)
+    t = re.sub(r"[^a-z]", "", t)
+    return re.sub(r"(.)\1+", r"\1", t)
+
+
+def latin_match(name, title):
+    ns = skel_ar(name.replace(" ", ""))
+    if len(ns) < 4 or not re.search(r"[a-zA-Z]", title):
+        return False
+    return ns in skel_lat(title)
+
+
+def has_signal(title):
+    t = norm_ar(title)
+    if any(norm_ar(w) in t for w in SIGNAL_WORDS):
+        return True
+    return any(2000 <= int(y) <= NOW.year for y in re.findall(r"(?<!\d)(20\d\d)(?!\d)", title))
+
+
+def norm_ar(t):
+    t = (t or "").lower()
+    for a, b in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ة", "ه"), ("ى", "ي"), ("ـ", "")):
+        t = t.replace(a, b)
+    return re.sub(r"[\u064b-\u0652]", "", t)
+
+
 def keep(v):
     mins = v["d"] / 60
     if v["v"] > CFG["max_views"] or mins < CFG["min_minutes"] or mins > CFG["max_minutes"]:
         return False
+    text = norm_ar(v["t"] + " " + v.get("ch", ""))
+    if any(norm_ar(j) in text for j in JUNK):
+        return False
+    # لازم العنوان فيه: حصريا أو جديد أو Official أو سنة (مثل 2012)
+    if not has_signal(v["t"]):
+        return False
+    n = v.get("n")
+    if n:
+        title = norm_ar(v["t"])
+        in_title = all(norm_ar(w) in title for w in n.split()) or latin_match(n, v["t"])
+        in_ch = all(norm_ar(w) in norm_ar(v.get("ch", "")) for w in n.split())
+        word_sig = any(norm_ar(w) in title for w in SIGNAL_WORDS)
+        # اسم الفنان بالعنوان، أو بالقناة بشرط فيه حصريا/جديد/Official (مو سنة بس)
+        if not (in_title or (in_ch and word_sig)):
+            return False
     ty = title_year(v["t"])
     return not ty or ty >= CFG["oldest_year"]
 
@@ -272,6 +339,7 @@ def youtube_search(s):
     if not YT_KEY:
         log("no YT_KEY, skipping YouTube")
         return
+    s["cands"] = {k: v for k, v in s["cands"].items() if k in set(s["sent"]) or keep(v)}
     qs = all_queries(s)
     if not qs:
         log("no names yet, skipping YouTube")
@@ -288,7 +356,8 @@ def youtube_search(s):
         if s["quota"] + 101 > 9800:
             log("quota nearly used, stop")
             break
-        p = dict(part="snippet", type="video", maxResults=50, q=q, relevanceLanguage="ar")
+        p = dict(part="snippet", type="video", maxResults=50, q=q, relevanceLanguage="ar",
+                 videoCategoryId="10")  # قسم الموسيقى بس
         if s["after"]:
             p["publishedAfter"] = s["after"][:19] + "Z"
         try:
@@ -663,7 +732,7 @@ def add_artist(s, name, src):
 
 
 def mine_queries():
-    terms = ["طرب عراقي حزين", "اغاني عراقية حزينة", "اغنية عراقية حصريا", "جلسة طرب عراقي", "موال عراقي حزين", "اغنية عراقية طرب"]
+    terms = ["طرب عراقي حزين", "اغاني عراقية حزينة", "اغنية عراقية حصريا", "جلسة طرب عراقي", "اغنية عراقية طرب"]
     return [f"{t} {y}" for y in range(CFG["focus_from"], CFG["focus_to"] + 1) for t in terms]
 
 
