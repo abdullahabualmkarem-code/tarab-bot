@@ -1047,9 +1047,14 @@ def is_famous(f, s):
     return k in s["blocked_art"] or any(x in low for x in FAMOUS)
 
 
+BAG_JUNK = re.compile(r"(?i)mhrgan|mahrag|mahraj|mhrjan|مهرجان|\bsha3by\b|\bsh3by\b|shaaby|شعبي|remix|ريمكس|\bdj\b|\brap\b|"
+                      r"\bmwal\b|\bmawal\b|موال|qasida|قصيده|قصيدة|sheila|\bshyl[ah]\b|شيله|شيلة|\bhafla\b|حفله|حفلة|\blive\b|موسيقى|\bmusic\b")
+
+
 def send_files(s, only_wayback=False, limit=None):
-    # بس ملفات أقسام بغدادي (عراقي/خليجي/سوري)، بترتيب عشوائي، والمشاهير والمحظورين ينشالون
-    s["files"] = [f for f in s["files"] if f.get("bag") and not is_famous(f, s)]
+    # بس ملفات أقسام بغدادي، بترتيب عشوائي، والمشاهير والمحظورين والمهرجانات ينشالون
+    s["files"] = [f for f in s["files"] if f.get("bag") and not is_famous(f, s)
+                  and not BAG_JUNK.search(f.get("t", "") + " " + fname(f["url"]))]
     random.shuffle(s["files"])
     sent_n = 0
     used, later = set(), []
