@@ -843,11 +843,11 @@ def wb(url, raw=False, timeout=45):
         except urllib.error.HTTPError as e:
             if e.code == 404 or i == 1:
                 raise
-            time.sleep(10)
+            time.sleep(45 if e.code in (429, 503) else 10)
         except Exception:
             if i == 1:
                 raise
-            time.sleep(10)
+            time.sleep(45)  # الأرشيف رافض/مضغوط: نهدّي بدل ما نضغط عليه أكثر
     return b if raw else b.decode("utf-8", "ignore")
 
 
@@ -952,6 +952,8 @@ def bagdady_crawl(s, budget=40):
         except Exception as e:
             log("singer fetch fail", sg, e)
             bg["last_err"] = f"singer: {e}"
+            if "refused" in str(e) or "503" in str(e) or "429" in str(e):
+                time.sleep(60)  # الأرشيف حاظرنا شوي: ننتظر دقيقة
             continue
         vis = re.search(r"عدد الزيارات[^0-9]*(\d+)", html)
         cnt = re.search(r"الأغاني \((\d+)\)", html)
@@ -1051,6 +1053,24 @@ BAG_JUNK = re.compile(r"(?i)mhrgan|mahrag|mahraj|mhrjan|مهرجان|\bsha3by\b|
                       r"\bmwal\b|\bmawal\b|موال|qasida|قصيده|قصيدة|sheila|\bshyl[ah]\b|شيله|شيلة|\bhafla\b|حفله|حفلة|\blive\b|موسيقى|\bmusic\b")
 
 
+def fetch_capped(url, max_sec):
+    """تحميل بحد أقصى للوقت: الأرشيف أحياناً يرسل ببطء شديد، فما نعلق عليه."""
+    req = urllib.request.Request(url, headers=dict(UA))
+    end = time.time() + max_sec
+    out = bytearray()
+    with urllib.request.urlopen(req, timeout=40) as r:
+        while True:
+            if time.time() > end:
+                raise TimeoutError("too slow")
+            chunk = r.read(65536)
+            if not chunk:
+                break
+            out += chunk
+            if len(out) > CFG.get("max_file_mb", 45) * 1e6:
+                break
+    return bytes(out)
+
+
 def send_files(s, only_wayback=False, limit=None):
     # بس ملفات أقسام بغدادي، بترتيب عشوائي، والمشاهير والمحظورين والمهرجانات ينشالون
     s["files"] = [f for f in s["files"] if f.get("bag") and not is_famous(f, s)
@@ -1059,21 +1079,32 @@ def send_files(s, only_wayback=False, limit=None):
     sent_n = 0
     used, later = set(), []
     limit = limit or CFG["files_per_run"]
-    while s["files"] and sent_n < limit:
+    batch = []
+    while s["files"] and len(batch) < limit:
         f = s["files"].pop(0)
         if f["url"] in s["sent"]:
             continue
-        if artist_key(f) in used:  # فنان وحد بس بكل دفعة عشان التنويع
+        if artist_key(f) in used:  # فنان واحد بس بكل دفعة عشان التنويع
             later.append(f)
             continue
         used.add(artist_key(f))
         s["sent"].append(f["url"])
-        try:
-            data = http(f["url"], raw=True, timeout=180)
-        except Exception as e:
-            log("download failed", f["url"], e)
-            continue
-        if len(data) < 50_000 or len(data) > CFG["max_file_mb"] * 1e6 or data[:15].lstrip().lower().startswith(b"<"):
+        batch.append(f)
+
+    def dl(f):
+        for i in range(2):
+            try:
+                return fetch_capped(f["url"], 150)  # أقصى شي دقيقتين ونص، لو الأرشيف بطيء يتخطاها
+            except Exception as e:
+                log("download failed", f["url"], e)
+                time.sleep(20)
+        return None
+    # 3 أغاني تنزل بنفس الوقت بدل وحدة وحدة
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=CFG.get("parallel_downloads", 3)) as ex:
+        datas = list(ex.map(dl, batch))
+    for f, data in zip(batch, datas):
+        if not data or len(data) < 50_000 or data[:15].lstrip().lower().startswith(b"<"):
             log("not a usable audio file", f["url"])
             continue
         k = artist_key(f)
@@ -1279,7 +1310,7 @@ def main():
                 if len(s["files"]) < 15:
                     bagdady_crawl(s, budget=8)  # دفعات صغيرة: يدوّر شوي ويرسل على طول
                     save_state(s)
-                n = send_files(s, limit=5)
+                n = send_files(s, limit=6)
                 total += n
                 save_state(s)
                 handle_updates(s)
