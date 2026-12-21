@@ -4552,7 +4552,16 @@
 "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/enfin-enfin.mp3",
 "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/mohammd-mohe/zaman-alkebar.mp3",
 "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/madanitsh-netfarqo.mp3",
-"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/mohammd-mohe/Shababy-Rakhsto.mp3"
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/mohammd-mohe/Shababy-Rakhsto.mp3",
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/7ob-al-madhy.mp3",
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/gamal-yasen/aqolak-wala-a5be.mp3",
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/ashraf-zan/Romantic-Waves.mp3",
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/gamal-yasen/ma5toba.mp3",
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/ashraf-zan/S3bt-Mnk.mp3",
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/fatima.mp3",
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/al-ghorba.mp3",
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/ashraf-zan/W-7yat-3ywnk-Layf.mp3",
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/gamal-yasen/asale-kalbak.mp3"
 ],
 "marks": {
 "o4sHE5pfPT8": "n",
@@ -5880,38 +5889,6 @@
 ],
 "files": [
 {
-"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/mon-amour.mp3",
-"t": "mon amour",
-"src": "بغدادي · مغربي · شاب نصرو",
-"q": "شاب نصرو",
-"bag": true,
-"v3": true
-},
-{
-"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/7ob-al-madhy.mp3",
-"t": "7ob al madhy",
-"src": "بغدادي · مغربي · شاب نصرو",
-"q": "شاب نصرو",
-"bag": true,
-"v3": true
-},
-{
-"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/fatima.mp3",
-"t": "fatima",
-"src": "بغدادي · مغربي · شاب نصرو",
-"q": "شاب نصرو",
-"bag": true,
-"v3": true
-},
-{
-"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/al-ghorba.mp3",
-"t": "al ghorba",
-"src": "بغدادي · مغربي · شاب نصرو",
-"q": "شاب نصرو",
-"bag": true,
-"v3": true
-},
-{
 "url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/a36ony-alvisa.mp3",
 "t": "اعطوني الفيزا",
 "src": "بغدادي · مغربي · شاب نصرو",
@@ -5920,10 +5897,58 @@
 "v3": true
 },
 {
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/mon-amour.mp3",
+"t": "mon amour",
+"src": "بغدادي · مغربي · شاب نصرو",
+"q": "شاب نصرو",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/ashraf-zan/Lyalyna.mp3",
+"t": "Lyalyna",
+"src": "بغدادي · مصري · اشرف زين",
+"q": "اشرف زين",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/gamal-yasen/leha-lama.mp3",
+"t": "leha lama",
+"src": "بغدادي · مصري · جمال ياسين",
+"q": "جمال ياسين",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/gamal-yasen/5alas.mp3",
+"t": "5alas",
+"src": "بغدادي · مصري · جمال ياسين",
+"q": "جمال ياسين",
+"bag": true,
+"v3": true
+},
+{
 "url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/al-7ob-sa3eb.mp3",
 "t": "al 7ob sa3eb",
 "src": "بغدادي · مغربي · شاب نصرو",
 "q": "شاب نصرو",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/ashraf-zan/Mtmn-Mn-2lby.mp3",
+"t": "Mtmn Mn 2lby",
+"src": "بغدادي · مصري · اشرف زين",
+"q": "اشرف زين",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/gamal-yasen/ana-mastne-3alek.mp3",
+"t": "ana mastne 3alek",
+"src": "بغدادي · مصري · جمال ياسين",
+"q": "جمال ياسين",
 "bag": true,
 "v3": true
 }
@@ -7010,7 +7035,9 @@
 "علي رحمي",
 "محمد محيي",
 "هيما",
-"شاب نصرو"
+"شاب نصرو",
+"جمال ياسين",
+"اشرف زين"
 ],
 "bg": {
 "cats_found": true,
@@ -13829,95 +13856,15 @@
 ],
 [
 "مصري",
-"202-snwat-al5yaa"
+"5250-ablt-fahyta"
 ],
 [
 "مصري",
-"253-loy"
-],
-[
-"مغربي",
-"953-glal-al7mdawy"
-],
-[
-"اماراتي",
-"4329-kald-aldhyry"
-],
-[
-"مغربي",
-"4843-aldwzy"
+"1663-a7md-mky"
 ],
 [
 "مصري",
-"4083-ashrf-zyn"
-],
-[
-"مصري",
-"485-mrwh-nsr"
-],
-[
-"سوري",
-"609-alaa-alglad"
-],
-[
-"اماراتي",
-"4791-halh-alkysr"
-],
-[
-"مصري",
-"3552-m7md-abas"
-],
-[
-"اماراتي",
-"2070-aadl-alkmys"
-],
-[
-"مصري",
-"4737-aly-kyry"
-],
-[
-"مصري",
-"2547-krym-kaml"
-],
-[
-"مصري",
-"661-smyr-7sn"
-],
-[
-"مصري",
-"868-shaban-abd-alr7ym"
-],
-[
-"مصري",
-"718-adward"
-],
-[
-"مصري",
-"1565-r5a-sdyk"
-],
-[
-"مصري",
-"755-kald-al6yb"
-],
-[
-"مصري",
-"3924-abw-allyf"
-],
-[
-"مصري",
-"4406-amnyh-fakr"
-],
-[
-"مصري",
-"5195-haydy-mwsa"
-],
-[
-"مصري",
-"5122-nansy-nsrallh"
-],
-[
-"مصري",
-"4085-blal-abdh"
+"1412-gmal-yasyn"
 ],
 [
 "مصري",
@@ -13925,123 +13872,11 @@
 ],
 [
 "مصري",
-"4326-rashd-almsry"
-],
-[
-"مصري",
-"1581-shrwk"
-],
-[
-"مصري",
-"1968-tamr-7syn"
-],
-[
-"مصري",
-"2458-asma"
-],
-[
-"سوري",
-"3127-ntaly-fars"
+"4083-ashrf-zyn"
 ],
 [
 "مغربي",
-"3240-amyrh-skaty"
-],
-[
-"مصري",
-"2172-blal-tamr"
-],
-[
-"سعودي",
-"359-اغاني-ومعلومات-ابو-بكر-سالم"
-],
-[
-"مصري",
-"665-wlyd-al7kym"
-],
-[
-"مصري",
-"3030-frkh-mydly-band"
-],
-[
-"مصري",
-"3366-a7md-anwr"
-],
-[
-"مغربي",
-"958-kald-bnany"
-],
-[
-"سعودي",
-"2337-7syn-klyft"
-],
-[
-"مصري",
-"4759-6ahrt-7mamysh"
-],
-[
-"مغربي",
-"1638-shab-whyb"
-],
-[
-"اماراتي",
-"3512-amr-sayd"
-],
-[
-"مصري",
-"1412-gmal-yasyn"
-],
-[
-"سعودي",
-"3846-fysl-alsal7"
-],
-[
-"مصري",
-"4914-twba"
-],
-[
-"اماراتي",
-"4281-abdallh-aldahry"
-],
-[
-"مصري",
-"4045-adhm-shaban"
-],
-[
-"مصري",
-"2187-fayzt-a7md"
-],
-[
-"مصري",
-"685-hythm-sayd"
-],
-[
-"مصري",
-"512-md7t-foad"
-],
-[
-"اماراتي",
-"2741-sayd-aldhmany"
-],
-[
-"سعودي",
-"594-m7md-klawy"
-],
-[
-"مصري",
-"4169-nyfr-dawn"
-],
-[
-"مصري",
-"403-m7mwd-alasyly"
-],
-[
-"مصري",
-"1151-abd-albas6-7mwdh"
-],
-[
-"سعودي",
-"4894-aadl-bndh"
+"953-glal-al7mdawy"
 ],
 [
 "مصري",
@@ -14049,15 +13884,19 @@
 ],
 [
 "مصري",
-"1950-a7md-mgdy"
+"4914-twba"
 ],
 [
 "مصري",
-"4639-dalya"
+"1565-r5a-sdyk"
 ],
 [
-"مغربي",
-"977-shab-nsrw"
+"مصري",
+"253-loy"
+],
+[
+"اماراتي",
+"4329-kald-aldhyry"
 ],
 [
 "مصري",
@@ -14065,41 +13904,229 @@
 ],
 [
 "مصري",
-"1663-a7md-mky"
-],
-[
-"اماراتي",
-"4062-zayd-algnyby"
+"2458-asma"
 ],
 [
 "مصري",
-"5250-ablt-fahyta"
+"2547-krym-kaml"
+],
+[
+"سعودي",
+"3846-fysl-alsal7"
+],
+[
+"مصري",
+"3924-abw-allyf"
+],
+[
+"مصري",
+"5195-haydy-mwsa"
+],
+[
+"مصري",
+"718-adward"
+],
+[
+"مصري",
+"5122-nansy-nsrallh"
+],
+[
+"اماراتي",
+"2070-aadl-alkmys"
+],
+[
+"مصري",
+"512-md7t-foad"
 ],
 [
 "مصري",
 "693-nwfa-arbyh"
 ],
 [
-"سوري",
-"3013-rwad-sab"
+"مصري",
+"5220-dalya-sayd"
+],
+[
+"مصري",
+"2172-blal-tamr"
+],
+[
+"اماراتي",
+"3512-amr-sayd"
+],
+[
+"مصري",
+"4085-blal-abdh"
+],
+[
+"سعودي",
+"594-m7md-klawy"
+],
+[
+"مصري",
+"665-wlyd-al7kym"
+],
+[
+"سعودي",
+"359-اغاني-ومعلومات-ابو-بكر-سالم"
+],
+[
+"مصري",
+"3030-frkh-mydly-band"
 ],
 [
 "اماراتي",
 "4574-nadya-almnswry"
 ],
 [
+"سوري",
+"609-alaa-alglad"
+],
+[
 "مصري",
-"5220-dalya-sayd"
+"202-snwat-al5yaa"
+],
+[
+"مصري",
+"4326-rashd-almsry"
+],
+[
+"سوري",
+"3127-ntaly-fars"
+],
+[
+"مصري",
+"2187-fayzt-a7md"
+],
+[
+"مغربي",
+"4843-aldwzy"
+],
+[
+"مصري",
+"485-mrwh-nsr"
+],
+[
+"مصري",
+"1950-a7md-mgdy"
+],
+[
+"اماراتي",
+"4791-halh-alkysr"
+],
+[
+"مصري",
+"4169-nyfr-dawn"
+],
+[
+"مصري",
+"1968-tamr-7syn"
+],
+[
+"مصري",
+"685-hythm-sayd"
+],
+[
+"مصري",
+"1581-shrwk"
+],
+[
+"سوري",
+"3013-rwad-sab"
+],
+[
+"مصري",
+"4045-adhm-shaban"
+],
+[
+"مغربي",
+"3240-amyrh-skaty"
+],
+[
+"مصري",
+"3366-a7md-anwr"
+],
+[
+"مصري",
+"755-kald-al6yb"
+],
+[
+"مصري",
+"4759-6ahrt-7mamysh"
+],
+[
+"مصري",
+"4737-aly-kyry"
+],
+[
+"مغربي",
+"958-kald-bnany"
+],
+[
+"مصري",
+"1151-abd-albas6-7mwdh"
+],
+[
+"مغربي",
+"1638-shab-whyb"
+],
+[
+"مصري",
+"868-shaban-abd-alr7ym"
+],
+[
+"اماراتي",
+"2741-sayd-aldhmany"
+],
+[
+"اماراتي",
+"4281-abdallh-aldahry"
+],
+[
+"مصري",
+"4639-dalya"
+],
+[
+"مصري",
+"3552-m7md-abas"
+],
+[
+"سعودي",
+"4894-aadl-bndh"
+],
+[
+"مصري",
+"4406-amnyh-fakr"
+],
+[
+"مصري",
+"403-m7mwd-alasyly"
+],
+[
+"مغربي",
+"977-shab-nsrw"
+],
+[
+"اماراتي",
+"4062-zayd-algnyby"
+],
+[
+"سعودي",
+"2337-7syn-klyft"
+],
+[
+"مصري",
+"661-smyr-7sn"
 ]
 ],
-"singer_i": 1701,
+"singer_i": 1717,
 "v3": true,
 "last_err": "singer: <urlopen error timed out>",
-"song_pages": 7083,
-"singers_done": 999,
-"audio_found": 1367,
+"song_pages": 7127,
+"singers_done": 1009,
+"audio_found": 1384,
 "sample_singer": "http://www.bagdady.com/singer/5125-abd-alkrym-7mdan-songs.html",
-"skipped_famous": 111
+"skipped_famous": 112
 },
 "yt_last": {
 "تركي علي": 1797517166.7235904,
