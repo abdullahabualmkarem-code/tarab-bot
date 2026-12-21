@@ -4569,7 +4569,10 @@
 "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/ashraf-zan/Lyalyna.mp3",
 "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/gamal-yasen/ana-mastne-3alek.mp3",
 "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/ahamd-magde/KL%20ATHAN.mp3",
-"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/al-7ob-sa3eb.mp3"
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/al-7ob-sa3eb.mp3",
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/gamal-yasen/leha-lama.mp3",
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/a36ony-alvisa.mp3",
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/sirya/rewad-sa3b/batlat-thwane.mp3"
 ],
 "marks": {
 "o4sHE5pfPT8": "n",
@@ -5897,18 +5900,42 @@
 ],
 "files": [
 {
-"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/gamal-yasen/leha-lama.mp3",
-"t": "leha lama",
-"src": "بغدادي · مصري · جمال ياسين",
-"q": "جمال ياسين",
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/sirya/rewad-sa3b/haniye.mp3",
+"t": "haniye",
+"src": "بغدادي · سوري · رواد صعب",
+"q": "رواد صعب",
 "bag": true,
 "v3": true
 },
 {
-"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/shab-nsro/a36ony-alvisa.mp3",
-"t": "اعطوني الفيزا",
-"src": "بغدادي · مغربي · شاب نصرو",
-"q": "شاب نصرو",
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/sirya/rewad-sa3b/ekfe-baqah.mp3",
+"t": "ekfe baqah",
+"src": "بغدادي · سوري · رواد صعب",
+"q": "رواد صعب",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/sirya/rewad-sa3b/sho-bade.mp3",
+"t": "sho bade",
+"src": "بغدادي · سوري · رواد صعب",
+"q": "رواد صعب",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/sirya/rewad-sa3b/antah-algdarat.mp3",
+"t": "antah algdarat",
+"src": "بغدادي · سوري · رواد صعب",
+"q": "رواد صعب",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/sirya/rewad-sa3b/ma-taz3al-mane.mp3",
+"t": "ma taz3al mane",
+"src": "بغدادي · سوري · رواد صعب",
+"q": "رواد صعب",
 "bag": true,
 "v3": true
 }
@@ -13944,40 +13971,8 @@
 "1968-tamr-7syn"
 ],
 [
-"اماراتي",
-"3512-amr-sayd"
-],
-[
-"مصري",
-"755-kald-al6yb"
-],
-[
-"سوري",
-"3013-rwad-sab"
-],
-[
-"اماراتي",
-"2741-sayd-aldhmany"
-],
-[
-"سعودي",
-"594-m7md-klawy"
-],
-[
-"مصري",
-"4737-aly-kyry"
-],
-[
-"مصري",
-"4639-dalya"
-],
-[
 "مصري",
 "4085-blal-abdh"
-],
-[
-"اماراتي",
-"4062-zayd-algnyby"
 ],
 [
 "مصري",
@@ -13985,83 +13980,11 @@
 ],
 [
 "اماراتي",
-"4791-halh-alkysr"
-],
-[
-"سعودي",
-"359-اغاني-ومعلومات-ابو-بكر-سالم"
-],
-[
-"مغربي",
-"958-kald-bnany"
-],
-[
-"سوري",
-"3127-ntaly-fars"
-],
-[
-"سعودي",
-"2337-7syn-klyft"
-],
-[
-"مصري",
-"661-smyr-7sn"
-],
-[
-"سوري",
-"609-alaa-alglad"
-],
-[
-"مصري",
-"4169-nyfr-dawn"
-],
-[
-"مغربي",
-"4843-aldwzy"
-],
-[
-"مصري",
-"1151-abd-albas6-7mwdh"
-],
-[
-"مصري",
-"4045-adhm-shaban"
-],
-[
-"مصري",
-"5195-haydy-mwsa"
-],
-[
-"مغربي",
-"977-shab-nsrw"
-],
-[
-"سعودي",
-"4894-aadl-bndh"
-],
-[
-"مصري",
-"403-m7mwd-alasyly"
-],
-[
-"مصري",
-"5220-dalya-sayd"
-],
-[
-"مصري",
-"485-mrwh-nsr"
-],
-[
-"مصري",
-"3552-m7md-abas"
-],
-[
-"مصري",
-"4326-rashd-almsry"
-],
-[
-"اماراتي",
 "2070-aadl-alkmys"
+],
+[
+"مصري",
+"4639-dalya"
 ],
 [
 "اماراتي",
@@ -14069,23 +13992,127 @@
 ],
 [
 "مصري",
-"868-shaban-abd-alr7ym"
+"4326-rashd-almsry"
+],
+[
+"اماراتي",
+"4062-zayd-algnyby"
 ],
 [
 "مصري",
 "4406-amnyh-fakr"
 ],
 [
+"سعودي",
+"2337-7syn-klyft"
+],
+[
+"مغربي",
+"4843-aldwzy"
+],
+[
+"مصري",
+"403-m7mwd-alasyly"
+],
+[
 "مصري",
 "3030-frkh-mydly-band"
+],
+[
+"مصري",
+"755-kald-al6yb"
+],
+[
+"اماراتي",
+"4791-halh-alkysr"
+],
+[
+"سوري",
+"3013-rwad-sab"
+],
+[
+"سعودي",
+"359-اغاني-ومعلومات-ابو-بكر-سالم"
+],
+[
+"سعودي",
+"594-m7md-klawy"
+],
+[
+"اماراتي",
+"3512-amr-sayd"
+],
+[
+"مصري",
+"5220-dalya-sayd"
+],
+[
+"مغربي",
+"958-kald-bnany"
+],
+[
+"مصري",
+"868-shaban-abd-alr7ym"
+],
+[
+"اماراتي",
+"2741-sayd-aldhmany"
+],
+[
+"سوري",
+"3127-ntaly-fars"
+],
+[
+"مصري",
+"5195-haydy-mwsa"
+],
+[
+"مصري",
+"4737-aly-kyry"
+],
+[
+"سعودي",
+"4894-aadl-bndh"
+],
+[
+"مصري",
+"3552-m7md-abas"
+],
+[
+"مصري",
+"485-mrwh-nsr"
+],
+[
+"مصري",
+"4169-nyfr-dawn"
+],
+[
+"مغربي",
+"977-shab-nsrw"
+],
+[
+"سوري",
+"609-alaa-alglad"
+],
+[
+"مصري",
+"661-smyr-7sn"
+],
+[
+"مصري",
+"4045-adhm-shaban"
+],
+[
+"مصري",
+"1151-abd-albas6-7mwdh"
 ]
 ],
-"singer_i": 1733,
+"singer_i": 1748,
 "v3": true,
-"last_err": "singer: <urlopen error [Errno 111] Connection refused>",
-"song_pages": 7212,
-"singers_done": 1017,
-"audio_found": 1386,
+"last_err": "singer: HTTP Error 404: NOT FOUND",
+"song_pages": 7273,
+"singers_done": 1027,
+"audio_found": 1392,
 "sample_singer": "http://www.bagdady.com/singer/5125-abd-alkrym-7mdan-songs.html",
 "skipped_famous": 112
 },
