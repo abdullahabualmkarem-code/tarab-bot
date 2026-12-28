@@ -5854,7 +5854,9 @@
 "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/rnda/Ya_Alby_Ertah.mp3",
 "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/rnda/Enta_Etsra3t.mp3",
 "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/rnda/Masbtloush_Foursa.mp3",
-"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/rnda/Gowwaya_Kteer.mp3"
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/msr/rnda/Gowwaya_Kteer.mp3",
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/mohamad-rosha/Albasha-7mw.mp3",
+"https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/mohamad-rosha/2wlw-Lmymty.mp3"
 ],
 "marks": {
 "o4sHE5pfPT8": "n",
@@ -7180,7 +7182,72 @@
 "السعداوي",
 "البياتي"
 ],
-"files": [],
+"files": [
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/mohamad-rosha/2wlha-Mn-2lbk.mp3",
+"t": "2wlha Mn 2lbk",
+"src": "بغدادي · مغربي · محمد رويشة",
+"q": "محمد رويشة",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/mohamad-rosha/7ta-L3bt.mp3",
+"t": "7ta L3bt",
+"src": "بغدادي · مغربي · محمد رويشة",
+"q": "محمد رويشة",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/mohamad-rosha/Aghnyt-Atlsyt.mp3",
+"t": "أغنية أطلسية",
+"src": "بغدادي · مغربي · محمد رويشة",
+"q": "محمد رويشة",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/mohamad-rosha/Allah-Allah-Yaalm7bwb-Washhaza-Almktwb.mp3",
+"t": "Allah Allah Yaalm7bwb Washhaza Almktwb",
+"src": "بغدادي · مغربي · محمد رويشة",
+"q": "محمد رويشة",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/mohamad-rosha/2lny-3lyk.mp3",
+"t": "2lny 3lyk",
+"src": "بغدادي · مغربي · محمد رويشة",
+"q": "محمد رويشة",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/mohamad-rosha/3zbtny.mp3",
+"t": "3zbtny",
+"src": "بغدادي · مغربي · محمد رويشة",
+"q": "محمد رويشة",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/mohamad-rosha/Alrbtt-Alzghbyt.mp3",
+"t": "Alrbtt Alzghbyt",
+"src": "بغدادي · مغربي · محمد رويشة",
+"q": "محمد رويشة",
+"bag": true,
+"v3": true
+},
+{
+"url": "https://web.archive.org/web/2022id_/http://www.s1.bagdady.com/songs/maroco/mohamad-rosha/3fak-Alhwa.mp3",
+"t": "3fak Alhwa",
+"src": "بغدادي · مغربي · محمد رويشة",
+"q": "محمد رويشة",
+"bag": true,
+"v3": true
+}
+],
 "wb_done": [
 "bagdady.com"
 ],
@@ -8482,7 +8549,8 @@
 "مي كساب",
 "ساره سعيد",
 "شادى الغيطانى",
-"رندا"
+"رندا",
+"محمد رويشة"
 ],
 "bg": {
 "cats_found": true,
@@ -15748,124 +15816,16 @@
 "401-amyr-adm"
 ],
 [
-"مغربي",
-"3244-magd-bykas"
-],
-[
-"اماراتي",
-"2012-ranya-shaban"
-],
-[
-"سعودي",
-"2337-7syn-klyft"
-],
-[
-"مصري",
-"4748-myrft-wgdy"
-],
-[
-"سعودي",
-"2499-اغاني-الحان-بنت-سالم"
-],
-[
-"اماراتي",
-"4172-7syn-almazm"
-],
-[
-"اماراتي",
-"817-nsaym"
-],
-[
-"اماراتي",
-"414-alyazyt-m7md"
-],
-[
-"مصري",
-"1700-swar"
-],
-[
-"اماراتي",
-"1553-frkt-sl6anyz-alamartyh"
-],
-[
-"مصري",
-"577-amr-kyrt"
-],
-[
-"اماراتي",
-"3988-nsym-7mwd"
-],
-[
-"مصري",
-"2362-tamr-ala"
-],
-[
-"مصري",
-"1386-shymaa-alshayb"
-],
-[
 "سعودي",
 "4949-a7md-ala7md"
 ],
 [
-"سعودي",
-"4143-shaya-alghfyly"
-],
-[
-"مغربي",
-"939-7sna"
-],
-[
-"مصري",
-"4131-amdan-alnwr"
-],
-[
-"سعودي",
-"810-ngwd"
-],
-[
-"مصري",
-"1292-asamh-alsghyr"
-],
-[
-"سعودي",
-"167-اغاني-ومعلومات-اسيل-عمران"
-],
-[
-"مصري",
-"787-rnda-7afd"
-],
-[
-"سعودي",
-"813-wyfy-abd-alazyz"
-],
-[
-"مغربي",
-"3269-m7md-rwysht"
-],
-[
-"سعودي",
-"4702-zaky-almwld"
-],
-[
-"مصري",
-"522-samr"
-],
-[
 "اماراتي",
-"2208-yasr-7byb"
+"4502-klyft-alsh7y"
 ],
 [
 "سعودي",
-"4735-a7md-alklydy"
-],
-[
-"اماراتي",
-"3211-abrahym-shyl"
-],
-[
-"اماراتي",
-"4402-kmys-almhyry"
+"3205-nwaf-algmaan"
 ],
 [
 "مغربي",
@@ -15873,27 +15833,15 @@
 ],
 [
 "مغربي",
-"965-smr-wazyz"
+"3200-7lymh-alalwy"
 ],
 [
 "مصري",
-"1804-m7md-sl6an"
+"718-adward"
 ],
 [
-"اماراتي",
-"2902-7md-sal7"
-],
-[
-"مصري",
-"668-yasr-rma7"
-],
-[
-"مصري",
-"4640-fysl-alzhrany"
-],
-[
-"مغربي",
-"977-shab-nsrw"
+"سعودي",
+"2337-7syn-klyft"
 ],
 [
 "سوري",
@@ -15904,76 +15852,28 @@
 "3659-abdallh-alblwshy"
 ],
 [
-"مغربي",
-"3200-7lymh-alalwy"
-],
-[
-"سعودي",
-"3205-nwaf-algmaan"
-],
-[
-"سعودي",
-"1828-bdr-mnswr"
+"اماراتي",
+"1553-frkt-sl6anyz-alamartyh"
 ],
 [
 "مصري",
-"4774-aynas-az-aldyn"
+"668-yasr-rma7"
 ],
 [
 "مصري",
-"544-anwshka"
-],
-[
-"مصري",
-"778-7madh-m7rm"
+"1041-nadr-abw-allyf"
 ],
 [
 "مغربي",
-"944-shab-m7sn"
+"3244-magd-bykas"
+],
+[
+"مصري",
+"4131-amdan-alnwr"
 ],
 [
 "اماراتي",
-"4502-klyft-alsh7y"
-],
-[
-"مصري",
-"4168-ndym-sayd"
-],
-[
-"سوري",
-"2183-shady-fr7"
-],
-[
-"اماراتي",
-"3991-alaany"
-],
-[
-"مصري",
-"718-adward"
-],
-[
-"اماراتي",
-"4761-alryan"
-],
-[
-"مصري",
-"4320-aly-7syn"
-],
-[
-"مصري",
-"4136-7syn-ghyth"
-],
-[
-"سوري",
-"1602-shymaa-hlaly"
-],
-[
-"اماراتي",
-"4440-a7md-alwhyby"
-],
-[
-"مصري",
-"4770-m7md-riys"
+"3211-abrahym-shyl"
 ],
 [
 "سعودي",
@@ -15981,19 +15881,187 @@
 ],
 [
 "مصري",
-"1041-nadr-abw-allyf"
+"1292-asamh-alsghyr"
+],
+[
+"مصري",
+"1804-m7md-sl6an"
+],
+[
+"سعودي",
+"813-wyfy-abd-alazyz"
+],
+[
+"مغربي",
+"3269-m7md-rwysht"
+],
+[
+"مصري",
+"4770-m7md-riys"
+],
+[
+"مغربي",
+"939-7sna"
+],
+[
+"مصري",
+"4320-aly-7syn"
+],
+[
+"سعودي",
+"4143-shaya-alghfyly"
+],
+[
+"سعودي",
+"4735-a7md-alklydy"
+],
+[
+"سعودي",
+"167-اغاني-ومعلومات-اسيل-عمران"
+],
+[
+"مصري",
+"4136-7syn-ghyth"
+],
+[
+"مصري",
+"1386-shymaa-alshayb"
 ],
 [
 "مصري",
 "4158-m7md-7lym"
+],
+[
+"اماراتي",
+"3988-nsym-7mwd"
+],
+[
+"سوري",
+"2183-shady-fr7"
+],
+[
+"مصري",
+"544-anwshka"
+],
+[
+"مغربي",
+"944-shab-m7sn"
+],
+[
+"اماراتي",
+"4402-kmys-almhyry"
+],
+[
+"اماراتي",
+"2012-ranya-shaban"
+],
+[
+"اماراتي",
+"4440-a7md-alwhyby"
+],
+[
+"مصري",
+"2362-tamr-ala"
+],
+[
+"مصري",
+"778-7madh-m7rm"
+],
+[
+"سعودي",
+"2499-اغاني-الحان-بنت-سالم"
+],
+[
+"اماراتي",
+"2208-yasr-7byb"
+],
+[
+"مصري",
+"4168-ndym-sayd"
+],
+[
+"سعودي",
+"1828-bdr-mnswr"
+],
+[
+"اماراتي",
+"2902-7md-sal7"
+],
+[
+"سعودي",
+"4702-zaky-almwld"
+],
+[
+"سوري",
+"1602-shymaa-hlaly"
+],
+[
+"اماراتي",
+"3991-alaany"
+],
+[
+"اماراتي",
+"414-alyazyt-m7md"
+],
+[
+"مصري",
+"522-samr"
+],
+[
+"اماراتي",
+"817-nsaym"
+],
+[
+"مصري",
+"4774-aynas-az-aldyn"
+],
+[
+"مصري",
+"787-rnda-7afd"
+],
+[
+"مصري",
+"577-amr-kyrt"
+],
+[
+"اماراتي",
+"4761-alryan"
+],
+[
+"مصري",
+"1700-swar"
+],
+[
+"مصري",
+"4748-myrft-wgdy"
+],
+[
+"مغربي",
+"965-smr-wazyz"
+],
+[
+"مصري",
+"4640-fysl-alzhrany"
+],
+[
+"سعودي",
+"810-ngwd"
+],
+[
+"اماراتي",
+"4172-7syn-almazm"
+],
+[
+"مغربي",
+"977-shab-nsrw"
 ]
 ],
-"singer_i": 1813,
+"singer_i": 1838,
 "v3": true,
-"last_err": "singer: <urlopen error _ssl.c:1063: The handshake operation timed out>",
-"song_pages": 24020,
-"singers_done": 3419,
-"audio_found": 4745,
+"last_err": "singer: <urlopen error [Errno 111] Connection refused>",
+"song_pages": 24159,
+"singers_done": 3436,
+"audio_found": 4759,
 "sample_singer": "http://www.bagdady.com/singer/5125-abd-alkrym-7mdan-songs.html",
 "skipped_famous": 351,
 "shuffled": false
